@@ -498,6 +498,25 @@ A linear Gaussian process looks statistically the same run backwards; most nonli
 not. The statistic is the skew of the lag-τ increments normalised by their variance, and it is
 one of the more sensitive discriminators of nonlinearity. Use it with surrogates, below.
 
+For beat-to-beat intervals the heart-rate literature uses two indices of its own:
+
+```python
+mm.guzik_index(rr)     # % of the squared successive differences that lengthen the interval
+mm.porta_index(rr)     # % of the non-zero successive differences that shorten it
+```
+
+Both are 50 for a series that looks the same run backwards, and reversing the series gives 100
+minus the index. `guzik_index` weighs the steps and `porta_index` counts them, so read them
+together: a heart that speeds up often in small steps and slows down rarely in large ones puts both
+above 50. Clean ectopic beats first, since one misdetected beat makes a large step each way.
+
+- Guzik et al. (2006). Heart rate asymmetry by Poincaré plots of RR intervals. *Biomedizinische
+  Technik*.
+- Porta et al. (2008). Temporal asymmetries of short-term heart period variability are linked to
+  autonomic regulation. *American Journal of Physiology*.
+- Costa, Goldberger and Peng (2005). Broken asymmetry of the human heartbeat: loss of time
+  irreversibility in aging and disease. *Physical Review Letters*.
+
 ---
 
 ## How many things is a descriptor set measuring?

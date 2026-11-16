@@ -208,6 +208,52 @@ def pulse_rate(x, fs, *, band=PULSE_BAND, fs_out=PULSE_RATE, cardiac_band=CARDIA
     return r
 
 
+def _rr_diffs(rr):
+    rr = np.asarray(rr, float)
+    if rr.ndim != 1 or len(rr) < 3:
+        raise ValueError("pass at least three successive beat-to-beat intervals as a 1-D series")
+    if not np.isfinite(rr).all():
+        raise ValueError("the intervals contain NaN or inf; drop or repair those beats first, "
+                         "since a gap between two beats is not a difference between them")
+    return np.diff(rr)
+
+
+def guzik_index(rr):
+    """Heart-rate asymmetry: the share of beat-to-beat variation carried by lengthening intervals.
+
+    Pass successive beat-to-beat intervals, in any unit. The index is the sum of the squared
+    successive differences that lengthen the interval, as a percentage of the sum of all of them
+    (Guzik et al. 2006, from the Poincaré plot of each interval against the next). A series that
+    looks the same run backwards gives 50; above 50, the heart slows down in larger steps than it
+    speeds up. Reversing the series gives 100 minus the index, which is a quick check that a
+    pipeline has not flipped the order of the beats.
+
+    WHAT IT ASSUMES. Consecutive intervals of one rhythm. Remove ectopic beats and artefacts
+    before, not after, since a single misdetected beat makes one large lengthening and one large
+    shortening and moves the index more than many normal beats do. Returns NaN for a series
+    whose intervals never change.
+    """
+    d = _rr_diffs(rr)
+    tot = float(np.sum(d ** 2))
+    return float("nan") if tot == 0 else float(100 * np.sum(d[d > 0] ** 2) / tot)
+
+
+def porta_index(rr):
+    """Heart-rate asymmetry by count: the share of successive differences that shorten the interval.
+
+    Pass successive beat-to-beat intervals. The index is the number of shortening differences as a
+    percentage of all differences that are not zero (Porta et al. 2008). It counts where
+    :func:`guzik_index` weighs, so the two can disagree: a heart that speeds up often in small
+    steps and slows down rarely in large ones gives a Porta index above 50 and a Guzik index above
+    50 at the same time, and that pattern, not either number alone, is what heart-rate asymmetry
+    usually looks like. 50 for a series that looks the same run backwards. Returns NaN when no
+    successive interval differs from the one before.
+    """
+    d = _rr_diffs(rr)
+    nz = d[d != 0]
+    return float("nan") if len(nz) == 0 else float(100 * np.mean(nz < 0))
+
+
 DEFAULT_TOTAL_BAND = (0.1, 8.0)
 """Hz. The denominator :func:`spectral_band_fractions` falls back on when none is given.
 

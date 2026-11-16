@@ -43,7 +43,7 @@ from .group import (
     sliding_null,
 )
 from .mocap import compare_modality_envelopes, dominant_frequency, read_qtm_tsv
-from .physio import (PULSE_BAND, PULSE_RATE, pulse_envelope, pulse_rate, respiration_onsets,
+from .physio import (PULSE_BAND, PULSE_RATE, guzik_index, porta_index, pulse_envelope, pulse_rate, respiration_onsets,
                      respiration_rate, respiratory_phases, spectral_band_fractions)
 from .qom import (
     accel_to_speed,
@@ -213,6 +213,8 @@ __all__ = [
     "physio",
     "pose_qom",
     "posture",
+    "guzik_index",
+    "porta_index",
     "pulse_envelope",
     "pulse_rate",
     "principal_axis_projection",

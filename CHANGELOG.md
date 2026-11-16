@@ -20,6 +20,14 @@
 
 ### Added
 
+- **`guzik_index` and `porta_index`: heart-rate asymmetry from beat-to-beat intervals.** Whether
+  a heartbeat series runs one way in time: the share of the squared successive differences that
+  lengthen the interval (Guzik et al. 2006) and the share of the differences that shorten it
+  (Porta et al. 2008), both 50 for a reversible series and both mirrored to 100 minus the index by
+  reversing it. They refuse a gapped series rather than read a gap as a step. On 160 standstill
+  bouts of 16 performers the Guzik index has a median of 52.9 and is above 50 in 78 % of bouts
+  (Oslo Standstill report 117).
+
 - **`pulse_envelope` and `pulse_rate`: the heart from a chest accelerometer's vibration, not
   its sway.** On a standing body the acceleration spectrum falls so steeply through the cardiac
   band that the heartbeat does not stand above it: on 160 standstill bouts of 16 performers
