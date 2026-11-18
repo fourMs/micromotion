@@ -68,6 +68,29 @@ definitions.
   differences between healthy young and elderly adults. *IEEE Transactions on Biomedical
   Engineering*.
 
+### The whole recording in one picture
+
+A mocapgram draws positions as colour: one row per marker or per person, time along, and the three
+axes as red, green and blue about each marker's own centre. Grey is a marker at rest at its
+centre. The three axes share one scale, so the colours can be read against each other: a standing
+group gives a picture in two colours, because heads sway front to back and hardly move vertically,
+and the colours drift in long bands, because a standing body wanders slowly about its centre.
+
+```python
+g = mm.mocapgram(heads, fs, jump=80)     # heads: a list of (n, 3) arrays, one per person, in mm
+img = np.where(np.isnan(g["image"]), 1.0, g["image"])
+plt.imshow(img, aspect="auto", interpolation="nearest")
+g["scale"]                               # the distance from the centre drawn as full colour
+```
+
+The function returns the image and leaves the drawing to you. It takes the positions as they are,
+so filter them first if you want a band and not the drift. Without `jump`, a marker jump saturates
+its row; with it, the longest stretch between jumps is kept and the rest is left blank. Order the
+rows yourself, for example by each person's quantity of motion.
+
+- Jensenius, Skogstad, Nymoen, Tørresen & Høvin (2009). Reduced displays of multidimensional motion
+  capture data sets of musical performance. *Proceedings of ESCOM*.
+
 ---
 
 ## Where did it go, and in which direction?

@@ -12,6 +12,8 @@ Westney-comparisons studies:
   validation).
 * :func:`dominant_frequency` -- the dominant spectral peak of a signal within
   a band, via Welch.
+* :func:`mocapgram` -- positions through time as colour, the three axes as red,
+  green and blue about each marker's own centre.
 
 .. note::
    :func:`compare_modality_envelopes` deliberately takes *precomputed* 1-D
@@ -23,6 +25,8 @@ Westney-comparisons studies:
 
 Source: still standing study and Westney-comparisons study (Jensenius).
 """
+
+import warnings
 
 import numpy as np
 
@@ -229,3 +233,109 @@ def compare_modality_envelopes(env_a, env_b, fs_a, fs_b):
         return dict(r=np.nan, n=int(ok.sum()))
     r = float(np.corrcoef(a[ok], b[ok])[0, 1])
     return dict(r=r, n=int(ok.sum()))
+
+
+def mocapgram(positions, fs, *, bin_s=1.0, scale=None, jump=None, vertical=2):
+    """
+    Positions through time as colour: one row per marker, the three axes as red, green and blue.
+
+    A mocapgram is to motion capture what a motiongram is to video: the whole recording in one
+    picture, with time along. Each marker is centred on its own median place, averaged in columns of
+    ``bin_s`` seconds, and its three coordinates become the red, green and blue of a pixel. Mid-grey
+    (0.5) is the marker at its centre and full colour (0 or 1) is ``scale`` away from it, the same
+    distance on all three axes, so a colour is a place and the channels can be compared: a body that
+    sways front to back and hardly moves vertically gives a picture in two colours.
+
+    The positions are taken as they are. Filter them first if you want a band and not the drift.
+
+    Parameters
+    ----------
+    positions : array (n, 3), or a sequence of such arrays
+        One marker, or one per row of the picture. The rows may differ in length; a shorter row is
+        padded with NaN. The unit is whatever the file holds, and ``scale`` and ``jump`` are in it.
+    fs : float, or a sequence with one rate per row
+        Sampling rate in Hz.
+    bin_s : float
+        Seconds per column. The default of one second suits recordings of minutes.
+    scale : float, optional
+        The distance from the centre drawn as full colour. By default the 95th percentile of the
+        absolute horizontal position about the centre, over all rows, so that the two horizontal
+        axes fill the colour range and the vertical one is drawn on their scale. It is returned.
+    jump : float, optional
+        A step larger than this between two columns is read as a marker jump, a label passing to
+        another marker or a person walking off, and not as motion. The longest stretch between such
+        steps is kept and centred again; the rest of the row is NaN. By default nothing is removed,
+        and a jump then saturates the row. For a head in millimetres and one-second columns, 80 is
+        far above what a standing or swaying person does.
+    vertical : int
+        The index of the vertical axis, which the default scale leaves out. Qualisys exports are
+        Z-up, hence 2.
+
+    Returns
+    -------
+    dict
+        ``image``: array (rows, columns, 3) of values from 0 to 1, NaN where there is no data, ready
+        for ``matplotlib.pyplot.imshow`` (which draws NaN as transparent; set it to 1 for white).
+        ``scale``: the distance drawn as full colour. ``bin_s``: seconds per column. ``jumps``: the
+        number of jumps found in each row.
+
+    Raises
+    ------
+    ValueError
+        If an array is not (n, 3), if a row is shorter than one column, if the number of rates does
+        not match the number of rows, or if no scale is given and the horizontal positions do not
+        vary, so that there is nothing to set it from.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import micromotion as mm
+    >>> pos = np.zeros((2000, 3)); pos[1500:, 0] = 10.0     # 20 s at 100 Hz, a step along x
+    >>> out = mm.mocapgram(pos, 100.0, scale=10.0)
+    >>> out["image"].shape
+    (1, 20, 3)
+    >>> out["image"][0, -1].tolist()                         # red at full colour, the others at rest
+    [1.0, 0.5, 0.5]
+    """
+    single = isinstance(positions, np.ndarray) and positions.ndim == 2
+    rows = [positions] if single else list(positions)
+    rates = [float(fs)] * len(rows) if np.isscalar(fs) else [float(f) for f in fs]
+    if len(rates) != len(rows):
+        raise ValueError(f"mocapgram: {len(rows)} rows of positions and {len(rates)} sampling rates.")
+    binned, jumps = [], []
+    for p, rate in zip(rows, rates):
+        p = np.asarray(p, dtype=float)
+        if p.ndim != 2 or p.shape[1] != 3:
+            raise ValueError(f"mocapgram: positions must be (n, 3) arrays, got shape {p.shape}.")
+        w = int(round(bin_s * rate))
+        n = len(p) // w if w > 0 else 0
+        if n < 1:
+            raise ValueError(f"mocapgram: a row of {len(p)} samples at {rate} Hz is shorter than one "
+                             f"column of {bin_s} s.")
+        with np.errstate(invalid="ignore"), warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            b = np.nanmean((p - np.nanmedian(p, axis=0))[:n * w].reshape(n, w, 3), axis=1)
+        k = 0
+        if jump is not None and n > 1:
+            step = np.linalg.norm(np.diff(b, axis=0), axis=1)
+            cuts = [0] + [int(i) + 1 for i in np.flatnonzero(step > jump)] + [n]
+            k = len(cuts) - 2
+            if k:
+                lo, hi = max(zip(cuts[:-1], cuts[1:]), key=lambda ab: ab[1] - ab[0])
+                kept = b[lo:hi] - np.nanmedian(b[lo:hi], axis=0)
+                b = np.full_like(b, np.nan)
+                b[lo:hi] = kept
+        binned.append(b)
+        jumps.append(k)
+    xyz = np.full((len(binned), max(len(b) for b in binned), 3), np.nan)
+    for i, b in enumerate(binned):
+        xyz[i, :len(b)] = b
+    if scale is None:
+        horizontal = np.abs(xyz[..., [a for a in range(3) if a != vertical]])
+        horizontal = horizontal[np.isfinite(horizontal)]
+        scale = float(np.percentile(horizontal, 95)) if horizontal.size else 0.0
+        if not scale > 0:
+            raise ValueError("mocapgram: the horizontal positions do not vary, so there is no scale to "
+                             "read from them; pass scale=.")
+    image = np.clip(0.5 + xyz / (2.0 * float(scale)), 0.0, 1.0)
+    return {"image": image, "scale": float(scale), "bin_s": float(bin_s), "jumps": jumps}

@@ -20,6 +20,13 @@
 
 ### Added
 
+- **`mocapgram`: positions through time as colour.** One row per marker or person, time along,
+  and the three axes as red, green and blue about each marker's own median place, on one scale
+  read from the horizontal motion. It returns the image array and the scale and leaves the drawing
+  to the caller; `jump` blanks the stretches after a marker jump. Drawn for 167 heads of the 2022
+  Championship of Standstill, the picture is green and magenta in long bands: front-to-back sway
+  that drifts slowly, with little vertical motion.
+
 - **`guzik_index` and `porta_index`: heart-rate asymmetry from beat-to-beat intervals.** Whether
   a heartbeat series runs one way in time: the share of the squared successive differences that
   lengthen the interval (Guzik et al. 2006) and the share of the differences that shorten it

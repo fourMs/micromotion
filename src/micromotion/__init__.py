@@ -42,7 +42,7 @@ from .group import (
     sequential_stability,
     sliding_null,
 )
-from .mocap import compare_modality_envelopes, dominant_frequency, read_qtm_tsv
+from .mocap import compare_modality_envelopes, dominant_frequency, mocapgram, read_qtm_tsv
 from .physio import (PULSE_BAND, PULSE_RATE, guzik_index, porta_index, pulse_envelope, pulse_rate, respiration_onsets,
                      respiration_rate, respiratory_phases, spectral_band_fractions)
 from .qom import (
@@ -205,6 +205,7 @@ __all__ = [
     "mean_frequency",
     "measured_rate",
     "mocap",
+    "mocapgram",
     "normalized_qom",
     "notch",
     "participation_ratio",
