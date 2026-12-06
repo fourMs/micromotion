@@ -248,54 +248,42 @@ def mocapgram(positions, fs, *, bin_s=1.0, scale=None, jump=None, vertical=2):
 
     The positions are taken as they are. Filter them first if you want a band and not the drift.
 
-    Parameters
-    ----------
-    positions : array (n, 3), or a sequence of such arrays
-        One marker, or one per row of the picture. The rows may differ in length; a shorter row is
-        padded with NaN. The unit is whatever the file holds, and ``scale`` and ``jump`` are in it.
-    fs : float, or a sequence with one rate per row
-        Sampling rate in Hz.
-    bin_s : float
-        Seconds per column. The default of one second suits recordings of minutes.
-    scale : float, optional
-        The distance from the centre drawn as full colour. By default the 95th percentile of the
-        absolute horizontal position about the centre, over all rows, so that the two horizontal
-        axes fill the colour range and the vertical one is drawn on their scale. It is returned.
-    jump : float, optional
-        A step larger than this between two columns is read as a marker jump, a label passing to
-        another marker or a person walking off, and not as motion. The longest stretch between such
-        steps is kept and centred again; the rest of the row is NaN. By default nothing is removed,
-        and a jump then saturates the row. For a head in millimetres and one-second columns, 80 is
-        far above what a standing or swaying person does.
-    vertical : int
-        The index of the vertical axis, which the default scale leaves out. Qualisys exports are
-        Z-up, hence 2.
+    Args:
+        positions (array (n, 3), or a sequence of such arrays): One marker, or one per row of the picture. The rows may differ in length; a shorter row is
+            padded with NaN. The unit is whatever the file holds, and ``scale`` and ``jump`` are in it.
+        fs (float, or a sequence with one rate per row): Sampling rate in Hz.
+        bin_s (float): Seconds per column. The default of one second suits recordings of minutes.
+        scale (float, optional): The distance from the centre drawn as full colour. By default the 95th percentile of the
+            absolute horizontal position about the centre, over all rows, so that the two horizontal
+            axes fill the colour range and the vertical one is drawn on their scale. It is returned.
+        jump (float, optional): A step larger than this between two columns is read as a marker jump, a label passing to
+            another marker or a person walking off, and not as motion. The longest stretch between such
+            steps is kept and centred again; the rest of the row is NaN. By default nothing is removed,
+            and a jump then saturates the row. For a head in millimetres and one-second columns, 80 is
+            far above what a standing or swaying person does.
+        vertical (int): The index of the vertical axis, which the default scale leaves out. Qualisys exports are
+            Z-up, hence 2.
 
-    Returns
-    -------
-    dict
-        ``image``: array (rows, columns, 3) of values from 0 to 1, NaN where there is no data, ready
-        for ``matplotlib.pyplot.imshow`` (which draws NaN as transparent; set it to 1 for white).
-        ``scale``: the distance drawn as full colour. ``bin_s``: seconds per column. ``jumps``: the
-        number of jumps found in each row.
+    Returns:
+        dict: ``image``: array (rows, columns, 3) of values from 0 to 1, NaN where there is no data, ready
+            for ``matplotlib.pyplot.imshow`` (which draws NaN as transparent; set it to 1 for white).
+            ``scale``: the distance drawn as full colour. ``bin_s``: seconds per column. ``jumps``: the
+            number of jumps found in each row.
 
-    Raises
-    ------
-    ValueError
-        If an array is not (n, 3), if a row is shorter than one column, if the number of rates does
-        not match the number of rows, or if no scale is given and the horizontal positions do not
-        vary, so that there is nothing to set it from.
+    Raises:
+        ValueError: If an array is not (n, 3), if a row is shorter than one column, if the number of rates does
+            not match the number of rows, or if no scale is given and the horizontal positions do not
+            vary, so that there is nothing to set it from.
 
-    Examples
-    --------
-    >>> import numpy as np
-    >>> import micromotion as mm
-    >>> pos = np.zeros((2000, 3)); pos[1500:, 0] = 10.0     # 20 s at 100 Hz, a step along x
-    >>> out = mm.mocapgram(pos, 100.0, scale=10.0)
-    >>> out["image"].shape
-    (1, 20, 3)
-    >>> out["image"][0][-1].tolist()                          # red at full colour, the others at rest
-    [1.0, 0.5, 0.5]
+    Examples:
+        >>> import numpy as np
+        >>> import micromotion as mm
+        >>> pos = np.zeros((2000, 3)); pos[1500:, 0] = 10.0     # 20 s at 100 Hz, a step along x
+        >>> out = mm.mocapgram(pos, 100.0, scale=10.0)
+        >>> out["image"].shape
+        (1, 20, 3)
+        >>> out["image"][0][-1].tolist()                          # red at full colour, the others at rest
+        [1.0, 0.5, 0.5]
     """
     single = isinstance(positions, np.ndarray) and positions.ndim == 2
     rows = [positions] if single else list(positions)
