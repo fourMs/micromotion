@@ -12,12 +12,7 @@
 >    0.4.0, whose feature extraction imports the functions that moved.
 
 
-## Unreleased
-
-- Tested on Python 3.14 as well as 3.10 to 3.13; the suite passes on 3.14 (2026-12-06).
-- Documentation: README gains "What you can reuse" and "What it does not do", naming Kinetics Toolkit, PyEyesWeb and librosa as the tools for what this package leaves out (2026-09-18).
-
-## Unreleased
+## 1.16.0 — 2026-12-06
 
 ### Added
 
@@ -50,6 +45,9 @@
 
 ### Changed
 
+- Tested on Python 3.14 as well as 3.10 to 3.13; the suite passes on 3.14 (2026-12-06).
+- Documentation: README gains "What you can reuse" and "What it does not do", naming Kinetics Toolkit, PyEyesWeb and librosa as the tools for what this package leaves out (2026-09-18).
+
 - **`peak_from_spectrum` tolerates a band edge by one part in a million.** A band is drawn in
   round numbers and a Welch grid comes from a measured rate. At 256.0000027 Hz a 30 s window
   puts the 2.0 Hz bin at 2.00000002 Hz, outside a closed 1 to 2 Hz band under a bare
@@ -78,7 +76,6 @@
   leaves a sawtooth at every boundary. `t` is seconds from midnight on the logger's own
   clock, which is the form a session log tends to be written in, and a dropped block
   leaves a gap there instead of silently shifting everything after it.
-
 
 ## 1.15.0 — 2026-08-24
 

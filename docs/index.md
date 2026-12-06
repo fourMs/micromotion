@@ -87,7 +87,7 @@ Practical notes, worked recipes and known traps are on the
 Cite the CONCEPT DOI, which always resolves to the newest version:
 
 > Jensenius, A. R., Upham, F., Zelechowska, A., Gonzalez-Sanchez, V. E., Swarbrick, D., & Riaz, M.
-> (2026). *micromotion: analysis of human micromotion in motion time series* (Version 1.15.0)
+> (2026). *micromotion: analysis of human micromotion in motion time series* (Version 1.16.0)
 > [Computer software]. Zenodo. <https://doi.org/10.5281/zenodo.21953120>
 
 Where the exact behaviour matters, cite the version that was run. This package has changed
