@@ -294,7 +294,7 @@ def mocapgram(positions, fs, *, bin_s=1.0, scale=None, jump=None, vertical=2):
     >>> out = mm.mocapgram(pos, 100.0, scale=10.0)
     >>> out["image"].shape
     (1, 20, 3)
-    >>> out["image"][0, -1].tolist()                         # red at full colour, the others at rest
+    >>> out["image"][0][-1].tolist()                          # red at full colour, the others at rest
     [1.0, 0.5, 0.5]
     """
     single = isinstance(positions, np.ndarray) and positions.ndim == 2
