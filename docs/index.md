@@ -92,8 +92,8 @@ Cite the CONCEPT DOI, which always resolves to the newest version:
 
 Where the exact behaviour matters, cite the version that was run. This package has changed
 behaviour at releases (`read_phone` at 0.15.0, `group_qom` at 1.0.0, `to_rate` at 1.2.2), so which
-version produced a number is part of the method. Version 1.15.0 is
-<https://doi.org/10.5281/zenodo.22080495>. Cite the underlying methods as well, since
+version produced a number is part of the method. Version 1.16.0 is
+<https://doi.org/10.5281/zenodo.24900412>. Cite the underlying methods as well, since
 [Methods](methods.md) gives the reference for each.
 
 An older concept DOI, <https://doi.org/10.5281/zenodo.21948988>, is frozen at 1.12.1. Zenodo cannot
