@@ -133,9 +133,9 @@ Where a measure appears in more than one package it has a single owner and a sin
 implementation, so the answer does not depend on which package was called. This package is the
 owner for filtering, lag estimation and circular statistics, and it is the root of the family:
 it depends on none of the others, needing only numpy, scipy and pandas. musicalgestures and
-musiscape both require it. ambiscape does not. It keeps its own copy of six short
+musiscape both require it. ambiscape does not. It keeps its own copy of 5 short
 circular-statistics primitives so that it installs alone, and a test on its side holds them equal
-to this package's.
+to this package's; its `circ_corr` is a re-export of this package's, through an optional extra.
 
 Ownership is a responsibility, not a rank. A test holds `align.xcorr_lag` to the sign of
 `musicalgestures.xcorr_lag`, so an owner is checked against its siblings as well. Offsets that
