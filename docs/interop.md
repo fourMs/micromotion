@@ -12,41 +12,41 @@ packages to the light ones:
 | `musiscape` | music corpora, fingerprints, similarity | + librosa, ambiscape |
 | `micromotion` | motion time series: mocap, IMU, force plate | numpy, scipy, pandas |
 
-`micromotion` depends on none of them, deliberately. Someone analysing accelerometer data
-should not have to install a computer-vision stack to do it, and the arrow that makes sense runs
-the other way, with MGT depending on this package.
+`micromotion` depends on none of them, deliberately. Analysing accelerometer data should not
+require a computer-vision stack, and the arrow that makes sense runs the other way, with MGT
+depending on this package.
 
-There is an existing precedent for how to cross the boundary. MGT's `_soundscape.py` consumes
+MGT already crosses one such boundary. MGT's `_soundscape.py` consumes
 ambiscape's output and adapts it at the seam, and ambiscape never imports MGT.
 
 ## What to reach for ambiscape for
 
-ambiscape owns the sound side of a cross-modal study, and its outputs are per-second tables that
+ambiscape owns the sound side of a sound–motion study, and its outputs are per-second tables that
 join straight onto a micromotion series on a shared clock. In this corpus it supplied the whole
 soundscape layer: the feature pass, the `mechanical` / `anthropophony` / `geophony` / `tonality`
 domain indices, `enf` for mains hum, `speechgate` for a privacy check, and `taxonomy` for Schafer
 and Schaeffer figures. Docs: <https://fourms.github.io/ambiscape/>, and its
 [interop page](https://fourms.github.io/ambiscape/interop/) is the mirror of this one.
 
-**Two hazards live at that join, both learned the hard way here.**
+**Two hazards live at that join, both met in this corpus.**
 
-*Clocks are not shared just because recordings are simultaneous.* Devices started separately drift,
-and a phone app that suspends loses time from its timeline rather than leaving a gap, as
+*Simultaneous recordings do not share a clock.* Devices started separately drift,
+and a phone app that suspends loses time from its timeline without leaving a gap, as
 [formats](formats.md) describes for Physics Toolbox. Align on a physical event present in both
 signals, such
 as a tap that registers in the accelerometer and the microphone at once. An acoustic clap will not
-do it: it leaves nothing in an accelerometer.
+do it, since it leaves nothing in an accelerometer.
 
-*A cross-modal null is worth little without a positive control.* Before concluding that a body does
+*A null between data types is worth little without a positive control.* Before concluding that a body does
 not track its surroundings, check that the same statistic detects something it should. Correlating
 two environmental channels against each other is the cheap version of that check. If sound and light track each
-other and the body tracks neither, the null is about the body rather than about the pipeline.
+other and the body tracks neither, the null is about the body and not about the pipeline.
 
 !!! warning "Overlap with MGT, and a measured disagreement"
     MGT contains `band_limited_qom`, `accel_to_speed`, `read_qtm_tsv`, `cop_sway_metrics` and
     `respiration_rate`. Their docstrings credit the same source studies as this package, and
-    they were copied into MGT rather than the other way round, so this is not a case of matching
-    someone else's prior art. Both packages are published, so the overlap is a published one.
+    they were copied into MGT from here, so this package is not matching someone else's prior
+    art. Both packages are published, so the overlap is a published one.
 
     `band_limited_qom` band-limits the *position* and not the speed derived from it.
     Differentiation amplifies the high end, so the velocity carries energy above the stated
@@ -60,7 +60,7 @@ other and the body tracks neither, the null is about the body rather than about 
     | first difference, second band-pass | 2.9743 | −5.50 %, which is the whole of it |
     | central difference, second band-pass | 2.9754 | what `qom` and `speed_from_position` do |
 
-    The gap is therefore 5.5 per cent, and almost all of it is the second band-pass rather than
+    The gap is therefore 5.5 per cent, and almost all of it comes from the second band-pass, not
     the differentiation rule. `micromotion.qom` is the one that respects its stated band.
     `band_limited_qom` is kept unchanged, in both packages, so that figures already computed
     with it keep reproducing. State which package and which function produced any number
@@ -83,16 +83,15 @@ arr = df[["ComX", "ComY"]].to_numpy()      # (n_samples, 2)
 fs = 1000.0 / df.Time.diff().median()      # Time is in milliseconds
 ```
 
-Three things to know.
+Three points apply.
 
 Use the CSV, not the TSV or TXT. Those write `Qom` with an integer format, so values
 normalised to 0–1 truncate to zero.
 
 The `Qom` column is divided by its own maximum, so it is dimensionless and not comparable
-between recordings. The centroid columns are normalised to frame width and height. If you
-want a physical speed, feed the centroid columns to `micromotion.qom` with
-`kind="position"`, but remember that the units are frame fractions rather than millimetres, so
-scale them first or treat the result as relative.
+between recordings. The centroid columns are normalised to frame width and height. For a
+physical speed, feed the centroid columns to `micromotion.qom` with `kind="position"`. The units
+are then frame fractions, not millimetres, so scale them first or treat the result as relative.
 
 Prefer `MgVideo.fps` over recovering the rate from `Time`, which is rounded to integer
 milliseconds and loses precision at rates like 29.97.
@@ -119,18 +118,18 @@ lag = mm.search_lag(F["t"], F["rms_w"], t_motion, qom_1hz, max_lag_s=300)
 ```
 
 ambiscape computes no quantity of motion and explicitly defers video analysis to MGT, so
-there is no overlap to worry about there.
+the two packages do not overlap.
 
 ## musiscape and respy
 
 `musiscape` emits only per-track scalars, since it time-averages its per-frame features away
 before writing `features.json`. There is nothing to interoperate with.
 
-`respy` is not a fourMs package; it is a personal one by a RITMO colleague, single release,
-2023. It emits a time-indexed `pandas.DataFrame` and infers its sampling rate from the index
+`respy` is a personal package by a RITMO colleague, outside the fourMs family, with a single
+release in 2023. It emits a time-indexed `pandas.DataFrame` and infers its sampling rate from the index
 with a `round()`, which mis-reads genuine 12.5 or 62.5 Hz recordings. Its published metadata
 declares no dependencies, so `pip install respy` installs nothing and fails on import. Adapt
-it at the boundary if you need it:
+it at the boundary where it is needed:
 
 ```python
 fs = 1.0 / np.mean(np.diff(df.index))     # do not round
@@ -140,4 +139,4 @@ fs = 1.0 / np.mean(np.diff(df.index))     # do not round
 
 ## Outside the fourMs family
 
-Two packages in the wider toolbox landscape meet this one at a DataFrame. [Kinetics Toolkit](https://kineticstoolkit.uqam.ca/) keeps data, time and events in a `TimeSeries` with `to_dataframe` and `from_dataframe`; read a C3D there, convert, and hand the frame to this package's functions. [mopipe](https://github.com/au-imclab/mopipe) composes motion-capture processing as typed nodes over pandas; a function from this package can be wrapped as one node, since every function here takes and returns arrays or frames and holds no state.
+Two packages in the wider toolbox landscape meet this one at a DataFrame. [Kinetics Toolkit](https://kineticstoolkit.uqam.ca/) keeps data, time and events in a `TimeSeries` with `to_dataframe` and `from_dataframe`. Read a C3D there, convert, and hand the frame to this package's functions. [mopipe](https://github.com/au-imclab/mopipe) composes motion-capture processing as typed nodes over pandas. A function from this package can be wrapped as one node, since all functions here take and return arrays or frames and hold no state.

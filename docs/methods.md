@@ -1,10 +1,7 @@
 # Methods
 
-What each analysis answers, how this package computes it, and where the method comes from.
-Grouped by the question being asked of a signal rather than by module.
-
-For a first reading, the first section is the one that matters. The rest can be treated as
-reference.
+What each analysis answers, how this package computes it, and where the method comes from,
+grouped by the question asked of a signal.
 
 ---
 
@@ -83,10 +80,11 @@ plt.imshow(img, aspect="auto", interpolation="nearest")
 g["scale"]                               # the distance from the centre drawn as full colour
 ```
 
-The function returns the image and leaves the drawing to you. It takes the positions as they are,
-so filter them first if you want a band and not the drift. Without `jump`, a marker jump saturates
-its row; with it, the longest stretch between jumps is kept and the rest is left blank. Order the
-rows yourself, for example by each person's quantity of motion.
+The function returns the image and leaves the drawing to the caller. It takes the positions as
+they are, so filter them first to get a band and not the drift. Without `jump`, a marker jump
+saturates its row. With it, the longest stretch between jumps is kept and the rest is left blank.
+The function does not order the rows, so sort them first, for example by quantity of motion per
+person.
 
 - Jensenius, Skogstad, Nymoen, Tørresen & Høvin (2009). Reduced displays of multidimensional motion
   capture data sets of musical performance. *Proceedings of ESCOM*.
@@ -130,7 +128,7 @@ where there plainly is an axis.
 
 !!! warning "Two axial tests, two angle units"
 
-    `circular.rayleigh_axial` takes **radians** and `balance.axial_rayleigh` takes **degrees**.
+    `circular.rayleigh_axial` takes radians and `balance.axial_rayleigh` takes degrees.
     In their own units they agree with each other and with the textbook to 2e-16. Feeding
     radians to the degrees function does not raise: every angle collapses towards zero and `R`
     runs towards 1, which reads as an extremely concentrated axis.
@@ -150,7 +148,7 @@ Bring series to a common rate with `mm.to_rate`, not with a bare `scipy.signal` 
 mm.to_rate(x, fs_in, fs_out)      # anti-aliased, and refuses to upsample
 ```
 
-Two failure modes, both measured on this corpus rather than supposed.
+Two failure modes, both measured on this corpus.
 
 **Aliasing.** A bare polyphase resample folds near-Nyquist content into the band. On optical
 head-marker position it leaves the first difference anti-correlated at -0.70, where `to_rate` leaves
@@ -158,29 +156,29 @@ it at +0.95. Whether that matters depends entirely on where the estimator reads:
 
 | estimator | reads | effect of the bare call |
 |---|---|---|
-| short-term Hurst exponent | the shortest lags | 0.107 against 0.908 — a reversed conclusion |
+| short-term Hurst exponent | the shortest lags | 0.107 against 0.908, a reversed conclusion |
 | recurrence, sample entropy | short lags | at risk, same route |
 | multifractal width | a range of scales | 0.002 |
 | multifractal width, awkward rate ratio | a range of scales, 25 to 20 Hz | 1.115 against 0.768 |
 
-So the rule is not "never resample". It is that a local resampler feeding a short-lag estimator is
-the combination that has cost a conclusion, and an awkward rate ratio can reach the others too.
+A local resampler feeding a short-lag estimator is the combination that has cost a conclusion, and
+an awkward rate ratio can reach the other estimators too.
 
-**Band-limiting first immunises you**, and that is usually the cheapest fix. The fault needs
+**Band-limiting first prevents aliasing**, and that is usually the cheapest fix. The fault needs
 broadband content near Nyquist to fold down; filtering to the analysis band removes it before the
 resampler can. Measured on one corpus analysis that band-limits to 0.2--5 Hz and then decimates to
 5 Hz, a bare `resample_poly` and `to_rate` agree to 0.03 per cent and give identical lag-one
-autocorrelations. The analysis that lost a conclusion resampled RAW position with the full tracking
-noise floor still in it. So the question to ask of any pipeline is not "does it resample?" but "does
-it resample something unfiltered, and does anything downstream read the shortest lags?"
+autocorrelations. The analysis that lost a conclusion resampled raw position with the full tracking
+noise floor still in it. The question to ask of any pipeline is whether it resamples something
+unfiltered, and whether anything downstream reads the shortest lags.
 
-**Upsampling.** `to_rate` raises rather than upsampling, because interpolation invents structure
-between samples and a scaling exponent reads that invention as real. A corpus mixing 20 and 100 Hz
-recordings will hit this; the answer is to analyse at a rate every series reaches, or to exclude the
-slow ones, not to interpolate them up.
+**Upsampling.** `to_rate` raises an error when asked to upsample, because interpolation invents
+structure between samples and a scaling exponent reads that invention as real. A corpus mixing 20
+and 100 Hz recordings will hit this. Analyse at a rate every series reaches, or exclude the slow
+ones, and do not interpolate them up.
 
-Where series must be compared across rates, state scale-dependent parameters in SECONDS. `mm.dfa`
-takes `fs` and `min_scale_s` for exactly this: its sample-count default is a different physical
+Where series must be compared across rates, state scale-dependent parameters in seconds. `mm.dfa`
+takes `fs` and `min_scale_s` for this purpose, since its sample-count default is a different physical
 scale at every rate.
 
 ---
@@ -195,39 +193,39 @@ No accelerometer format in this field declares its units, and the conventions in
 orders of magnitude apart. A device that is mostly stationary is mostly measuring gravity, so the
 median vector norm of a resting stretch sits near 1, 981 or 9.81 and nothing plausible lies between
 them. Pass a stationary stretch and the answer is unambiguous; pass a recording that is not
-gravity-dominated and it raises rather than guesses.
+gravity-dominated and it raises an error and does not guess.
 
 Four accelerometers recorded simultaneously on one body in the Oslo corpus stored their values in
-three different conventions, none of them stated in any file. Get one wrong and that recording is
-scaled by 9.8 or 981 — while every correlation, rank statistic and reliability estimate stays
-exactly the same, so nothing downstream complains. The tell is a suspiciously ROUND ratio against a
-known value: a real disagreement is ragged and a unit error is a constant.
+three different conventions, none of them stated in any file. A wrong unit scales that recording
+by 9.8 or 981, while all correlations, rank statistics and reliability estimates stay exactly the
+same, so nothing downstream complains. The sign is a suspiciously round ratio against a known value,
+since a real disagreement is ragged and a unit error is a constant.
 
 ---
 
 ## One missing sample voids the whole series
 
 Every band-limiting call here is zero-phase: the filter runs forwards and then backwards, so each
-input sample influences every output sample. A single NaN therefore does not leave a hole, it
-leaves nothing — the returned array is NaN throughout.
+input sample influences every output sample. A single NaN therefore makes the returned array NaN
+throughout.
 
-That is easy to miss, because nothing raises. A caller takes the median of the result, gets NaN,
+Nothing raises an error, so the loss goes unnoticed. A caller takes the median of the result, gets NaN,
 drops the recording as unusable, and never learns that one absent sample out of thousands is what
 made it unusable. Measured on StillStanding365: 108 of its 365 days carry at least one missing
 accelerometer sample, and 242 missing samples across the year account for all of them. The obvious
 analysis path discards 30 per cent of the record and says nothing.
 
-`bandpass`, `lowpass` and `highpass` now warn, and the warning reaches anything routed through
+`bandpass`, `lowpass` and `highpass` warn, and the warning reaches anything routed through
 them, `speed_from_acceleration` included. What to do about it depends on the gap:
 
-- ISOLATED SAMPLES, which is what dropout usually looks like: interpolate before filtering.
+- **Isolated samples**, which is what dropout usually looks like: interpolate before filtering.
   Linear is enough at these rates, and a handful of samples in thousands cannot move a band-limited
   descriptor.
-- LONG GAPS: split the series and analyse the pieces, or drop the recording. Interpolating across
+- **Long gaps**: split the series and analyse the pieces, or drop the recording. Interpolating across
   seconds invents low-frequency content, and the micromotion band is where that lands.
 
-Do not simply drop the non-finite samples. That closes the gap by shortening the series, which
-shifts every later sample earlier in time and puts a step where the gap was.
+Do not drop the non-finite samples. That closes the gap by shortening the series, which
+shifts all later samples earlier in time and puts a step where the gap was.
 
 ---
 
@@ -258,20 +256,20 @@ Spectra are estimated by Welch's method, with priors on where to look and a sign
 criterion, so that a peak is only returned when it stands above the local background.
 
 `peak_from_spectrum` is `spectral_peak` without the transform in front of it, for the common case
-of computing one spectrum and reading several bands off it. It exists so that the rule is imported
-rather than reimplemented: recomputing a Welch per band to get at the rule is wasteful, and a rule
-that is easier to copy than to import gets copied.
+of computing one spectrum and reading several bands off it. It exists so that callers import the
+rule and do not reimplement it. Recomputing a Welch per band to reach the rule is wasteful, and a
+rule that is easier to copy than to import gets copied.
 
 Its band test allows one part in a million on each edge. A band is drawn in round numbers and a
 grid comes from a measured rate, so a bin that belongs on the edge can land a few microhertz past
-it; a 30 s Welch at 256.0000027 Hz puts the 2.0 Hz bin at 2.00000002 Hz, and under a bare
+it. A 30 s Welch at 256.0000027 Hz puts the 2.0 Hz bin at 2.00000002 Hz, and under a bare
 comparison the bin below it becomes the band's last, so a rhythm there fails the interior test. See
 [measure the rate, do not read it](rates.md#measure-the-rate-do-not-read-it) for the case.
 
 `is_band_floor` is that same rule asked as a yes-or-no question about a spectrum, and it is what
 `cardiac_peak`, `dominant_frequency`, `instantaneous_rate` and `respiration_rate` call before
-warning. Give it a raw spectrum and an averaged one: a band-pass over the same band, or a lightly
-averaged Welch, both make it call a slope a peak. See
+warning. Give it a spectrum that is both unfiltered and well averaged, since a band-pass over the same
+band and a lightly averaged Welch both make it call a slope a peak. See
 [a bounded search returns its own boundary](conventions.md#a-bounded-search-returns-its-own-boundary).
 
 `band_edge_sweep` moves the lower edge of a search band and reports whether the answer moves with
@@ -279,25 +277,25 @@ it. That is the test for an estimate that is its own band edge without ever land
 the case a check for equality with the edge cannot see.
 
 `band_share` is the fraction of power in one band over another, with both bands mandatory and
-keyword-only. Four hand-rolled versions of that fraction produced four published-looking shares —
-38, 43, 45 and 58 per cent — that were quoted against one another while resting on different,
+keyword-only. Four hand-rolled versions of that fraction produced four published-looking shares
+(38, 43, 45 and 58 per cent) that were quoted against one another while resting on different,
 sometimes unstated, denominators, and one of the four is untraceable to any measurement. Quote a
-share with its domain, its site and both bands, or not at all; see
-[the four bands](conventions.md) for the rule. `band_share_from_spectrum` is the same split as
+share with its domain, its site and both bands, or not at all, following the rule in
+[the four bands](conventions.md). `band_share_from_spectrum` is the same split as
 `peak_from_spectrum`. If two channels have to meet at one rate before their shares are compared,
-resample with `to_rate`, which anti-aliases and refuses to upsample; plain interpolation onto a
+resample with `to_rate`, which anti-aliases and refuses to upsample. Plain interpolation onto a
 slower clock folds sensor noise into the cardiac band.
 
-The bands are not the whole label. `integrate` picks the quadrature rule, `"trapezoid"` or
-`"sum"`, and `interval` picks what the edges mean, `"closed"` or `"half_open"`; the defaults are
+A share also depends on its arithmetic. `integrate` picks the quadrature rule, `"trapezoid"` or
+`"sum"`, and `interval` picks what the edges mean, `"closed"` or `"half_open"`. The defaults are
 `"trapezoid"` and `"closed"`, which is what `band_power` and `band_power_fraction` compute, and
 `integrate="sum", interval="half_open"` is what `spectral_band_fractions` computes. On
 chest-accelerometer standstill data the rule alone moves a respiratory share by up to 0.034
 absolute on a share of about 0.16 and the closure by up to 0.025, so the two are not
-interchangeable — see [the arithmetic label](conventions.md#and-the-arithmetic-which-is-the-fourth-label).
+interchangeable (see [the arithmetic label](conventions.md#and-the-arithmetic-which-is-the-fourth-label)).
 
-`cardiac_peak` works this way. `respiratory_peak` does not, and the reason is worth knowing
-before reaching for a spectrum on any slow rhythm. A periodogram of belt or body motion is red:
+`cardiac_peak` works this way. `respiratory_peak` does not, for a reason that applies to a
+spectrum of any slow rhythm. A periodogram of belt or body motion is red:
 power falls with frequency, so a breathing bump sits on a much larger downward slope and never
 becomes the global maximum inside the band. Measured against sixteen thoracic belts, a spectral
 version returned a median 7.5 breaths per minute where the belts' own breath timing gives 16.8,
@@ -306,20 +304,18 @@ information about who was breathing faster. Four repairs were tried and all reje
 the band floor, band-passing first, taking the most prominent local maximum, and dividing out a
 fitted power law.
 
-An earlier version of that list said band-passing first "cannot help, since the maximum inside a
-band is unaffected by filtering inside that same band". The second half is false. A Butterworth is
-not flat inside its own passband: its rising skirt reaches in, and multiplying a falling spectrum
-by that skirt moves the maximum up. Over a 0.12-0.40 Hz band on twenty synthetic 1/f series the
+Band-passing first does move the maximum inside the band. A Butterworth is not flat inside its own
+passband: its rising skirt reaches in, and multiplying a falling spectrum by that skirt moves the
+maximum up. Over a 0.12-0.40 Hz band on twenty synthetic 1/f series the
 unfiltered maximum sits at 1.11 times the lower edge, a fourth-order zero-phase band-pass moves it
 to 1.25 and a second-order one to 1.39, and filtered and unfiltered agree on 6 and 4 of the twenty.
-Band-passing is still not a repair, but for the opposite reason to the one given: the answer is the
-band edge either way, and filtering moves it about a fifth further from the edge, which is why it
-is harder to spot.
+Band-passing is still not a repair. The answer is the band edge either way, and filtering moves it
+about a fifth further from the edge, which makes the fault harder to spot.
 
 `respiratory_peak` is therefore measured in the time domain, from `detect_breaths`, and returns
 that rate in Hz. Its `window_s` argument is accepted and ignored. `cardiac_peak` keeps the
 periodogram, because its band sits above the slope and the ballistocardiac impulse is a
-genuinely prominent peak.
+prominent peak.
 
 A standing body carries both signals mechanically. The heartbeat appears in whole-body motion as
 a ballistocardiographic component, which is the recoil of blood ejection, and breathing appears
@@ -333,14 +329,14 @@ a chest vest, `spectral_peak` found no peak in 1 to 2 Hz in 96. The heartbeat is
 short mechanical pulses, the seismocardiogram, with their energy at 5 to 30 Hz where the body's
 sway has nothing, and the timing of those pulses does not depend on their shape. `pulse_envelope`
 band-passes to that band, rectifies, sums the axes so that none has to be chosen, and decimates to
-32 Hz; its spectrum has the heart rate where the acceleration's has a slope. `pulse_rate` reads
+32 Hz. Its spectrum has the heart rate where the acceleration's has a slope. `pulse_rate` reads
 `spectral_peak` off it, under the same rule and with the same NaN. On the same 160 bouts it finds a
 peak in 120, within 5 beats a minute of the vest's own ECG in 106, with a median difference of 1.1
 and no bias, and the 40 absences sit in 3 bodies whose vibration is no weaker than the others'.
 Run the control in the same recording before trusting it elsewhere: on the same performers'
 walking bouts the envelope's peak is the step rate, with a peak in 140 of 160 and agreement with
 the ECG in 13, so the function assumes a trunk that is standing or sitting still. Sweep the lower
-edge of the cardiac band once per recording set with `band_edge_sweep`; on these vests the median
+edge of the cardiac band once per recording set with `band_edge_sweep`. On these vests the median
 rate stays at 96 a minute from 0.49 to 0.91 Hz.
 
 - Welch (1967). The use of fast Fourier transform for the estimation of power spectra.
@@ -349,7 +345,7 @@ rate stays at 96 a minute from 0.49 to 0.91 Hz.
   (2015). Ballistocardiography and seismocardiography: a review of recent advances. *IEEE Journal
   of Biomedical and Health Informatics*.
 
-!!! note "Two peaks that are easy to confuse"
+!!! note "Two peaks that are often confused"
 
     Respiration sits around 0.2–0.4 Hz and the heartbeat around 1–2 Hz, but the second harmonic
     of respiration can land near the low end of the cardiac search band. Check that a "cardiac"
@@ -367,8 +363,8 @@ useful question when relating breathing to stillness: the post-expiration pause 
 the cycle when the body is most nearly still, so a measure of micromotion that ignores phase is
 averaging across a systematically varying quantity.
 
-Inspiration onset is defined by chest-expansion *velocity* crossing a threshold rather than by a
-local minimum. That distinction is what makes it usable on quiet standing, where a belt also
+Inspiration onset is defined by chest-expansion *velocity* crossing a threshold, not by a local
+minimum. This makes it usable on quiet standing, where a belt also
 picks up sway, weight shifts and swallows, all of which produce local minima with no breath
 behind them. The threshold comes from the signal's own distribution, and a candidate rise is
 kept only if it contains an upward crossing of a heavily low-passed copy of the signal, so a
@@ -376,7 +372,7 @@ rise that never returned to an exhaled baseline is rejected. Expiration onset is
 rise, which assumes passive expiration.
 
 `respiratory_phases` returns `inspiration` and `expiration`, high-flow moments judged both
-against the whole recording (`*_high`) and within each individual breath (`*_v`), and
+against the whole recording (`*_high`) and within the individual breath (`*_v`), and
 `post_expiration`. Prefer the per-breath variants where breath size varies across a recording,
 which it does while someone is settling.
 
@@ -390,7 +386,7 @@ which it does while someone is settling.
     (MIT), reimplemented here on numpy with permission. The reimplementation was necessary:
     `respy.Resp_phases` assigns through `df[col].loc[idx]`, which under pandas copy-on-write
     does not write, so from pandas 2 onward it returns all twelve of its phase columns empty
-    without raising anything. Measured against `respy` 0.1.1 on pandas 3.0.3, every phase column
+    without raising anything. Measured against `respy` 0.1.1 on pandas 3.0.3, all phase columns
     came back 0.0 per cent populated. The onset detector, which still works there, was used as
     the oracle: across six recordings and 2331 breaths the two agree on inspiration onset to a
     median of 0.000 s, with this port finding 1.4 per cent more breaths at the recording
@@ -400,9 +396,8 @@ which it does while someone is settling.
 
 ## How is it structured in time?
 
-These are the nonlinear time-series methods. They ask not how much a signal moved but how its
-fluctuations are organised across timescales, which turns out to distinguish standing bodies
-more sharply than amplitude does.
+The nonlinear time-series methods measure how the fluctuations of a signal are organised across
+timescales. That organisation distinguishes standing bodies more sharply than amplitude does.
 
 ### Detrended fluctuation analysis
 
@@ -411,8 +406,8 @@ mm.dfa(x)                  # -> float, the scaling exponent alpha
 mm.dynamics.dfa(x)         # -> dict with 'alpha', the scales and the fluctuations
 ```
 
-Two entry points, because two callers want different things. The top-level `mm.dfa`, which comes
-from `balance`, returns the exponent alone; `dynamics.dfa` returns the fitted curve as well, for
+There are two entry points, because callers want different things. The top-level `mm.dfa`, which
+comes from `balance`, returns the exponent alone. `dynamics.dfa` returns the fitted curve as well, for
 checking that the scaling is straight before believing the slope.
 
 The method integrates the series, splits it into windows of many sizes, removes a polynomial
@@ -457,7 +452,7 @@ mm.dynamics.sda(x, y, fs=100.0)     # -> Hs, Hl, critical time and displacement
 mm.stabilogram_diffusion(xy, fs)    # the same analysis from an (n, 2) array
 ```
 
-Treats sway as diffusion and plots mean-square displacement against time lag. Two regimes
+The analysis treats sway as diffusion and plots mean-square displacement against time lag. Two regimes
 appear: over short intervals the body drifts away from where it was (open-loop, exponent above
 0.5), and over longer ones it is pulled back (closed-loop, exponent below 0.5). The crossover
 between them is estimated by fitting two lines and taking their intersection, and is interpreted
@@ -496,8 +491,8 @@ deterministic dynamics; vertical ones indicate the system becoming trapped in a 
 
 The threshold is solved per plot, so that a fixed fraction of pairs count as recurrent. With a
 fixed absolute threshold, determinism partly measures how tightly packed the trajectory is, and
-two recordings of different amplitude are then not comparable. That is a trap worth knowing
-about when reading the older literature.
+two recordings of different amplitude are then not comparable. Older studies that used a fixed
+absolute threshold carry this confound.
 
 The embedding delay defaults to the first minimum of the average mutual information, which is
 the standard choice for a nonlinear system where the first autocorrelation zero would be wrong.
@@ -571,11 +566,10 @@ Three choices matter more than the method:
   zero and silently deflates the participation ratio.
 
 On 732 championship recordings and eleven descriptors the answer is a participation ratio of
-about 3.6: four components for 80 per cent, five for 90. Eleven descriptors, three or four real
-dimensions.
+about 3.6: four components for 80 per cent, five for 90.
 
-Not to be confused with `group.participation_ratio`, which is a different quantity with a
-similar name, the fraction of a group whose movement decreased after an event.
+`group.participation_ratio` is a different quantity with a similar name: the fraction of a group
+whose motion decreased after an event.
 
 ## Is a measure a trait or a state?
 
@@ -597,22 +591,20 @@ classifier asked to name the performer.
 Two cautions the function makes explicit:
 
 - **Check `boundary`.** A random-effect variance can be estimated at exactly zero, which is the
-  optimiser hitting the edge of the parameter space rather than a measurement of no person
+  optimiser hitting the edge of the parameter space, not a measurement of no person
   effect. Printing `0.000` from such a fit implies a precision that is not there. This is common
   where the number of groups is small, and the standard design here, three performers, is small.
 - **The log transform is on by default** for strictly positive input, because these are scale
-  quantities whose residuals are otherwise skewed. It is reported in the result rather than
-  assumed.
+  quantities whose residuals are otherwise skewed. The result reports whether it was applied.
 
 An ICC needs several observations per group and several groups. Three people across sixty-nine
-sessions is enough to show that 0.7 and 0.0 differ; it is not enough to put a confidence
+sessions is enough to show that 0.7 and 0.0 differ, but not enough to put a confidence
 interval on either.
 
 ## Is that structure real?
 
-A scaling exponent or an entropy value means nothing on its own, since the question is always
-whether it differs from what a simpler process would give. That is what surrogate testing is
-for.
+A scaling exponent or an entropy value means little on its own. The question is whether it
+differs from what a simpler process would give, and surrogate testing answers it.
 
 ```python
 mm.dynamics.iaaft(x)                       # amplitude distribution + power spectrum preserved
@@ -621,8 +613,7 @@ mm.dynamics.circular_shift_surrogate(x)    # within-series structure preserved, 
 mm.dynamics.surrogate_test(x, mm.dynamics.trev, n=99, method=mm.dynamics.iaaft)
 ```
 
-Choosing the surrogate is choosing the null hypothesis, and the choice is not a detail. A
-phase-randomised surrogate tests against a linear Gaussian process with the same spectrum. An
+Choosing the surrogate is choosing the null hypothesis. A phase-randomised surrogate tests against a linear Gaussian process with the same spectrum. An
 IAAFT surrogate additionally preserves the amplitude distribution, so it will not report
 nonlinearity merely because the data are non-Gaussian. A circular shift preserves everything
 within a series and destroys only its alignment to something else, which is the right null for a
@@ -668,8 +659,8 @@ well-defined within a band.
 
     Over 200 pairs of *independent* random walks, the best-lag correlation had a median of 0.47,
     exceeded 0.5 forty per cent of the time, and reached 0.98. `xcorr_lag` differences its
-    inputs by default; the same pairs then never exceed 0.16. This is the spurious-regression
-    problem and it will manufacture an alignment out of nothing.
+    inputs by default, and the same pairs then never exceed 0.16. This is the spurious-regression
+    problem, which produces an alignment between unrelated signals.
 
 ---
 
@@ -686,24 +677,24 @@ mm.sequential_stability(x)
 `participation_ratio` answers a question that comes up wherever a group is exposed to a shared
 stimulus: of the people present, what fraction moved less after this moment than before it? It
 takes event times from outside, whether those are musical onsets, annotated moments or stimulus
-boundaries, so the events can come from an analysis of the stimulus rather than from the
-movement itself.
+boundaries, so the events can come from an analysis of the stimulus and not from the motion
+itself.
 
-Signs are counted rather than sizes, deliberately. Participants in group recordings wear
-different sensors in different places and their quantity of motion can differ by more than an
-order of magnitude; any statistic that averages magnitudes is dominated by whoever wore the
-noisiest device. A proportion is immune to that, and to missing data.
+The function counts signs, not sizes, by design. Participants in group recordings wear different
+sensors in different places, and their quantity of motion can differ by more than an order of
+magnitude. Any statistic that averages magnitudes is dominated by whoever wore the noisiest
+device. A proportion is immune to that, and to missing data.
 
 !!! danger "Do not test a group stilling statistic against 0.5"
 
-    People standing or sitting still are not coin flips. Movement decays after any excursion, so
+    People standing or sitting still are not coin flips. Motion decays after any excursion, so
     at a randomly chosen moment rather more than half of a group is already slowing down.
     Testing against a half will find an effect in any recording whatsoever. Use `sliding_null`,
     which computes the same statistic at every moment of the same recording and gives the
     distribution the observed value should be compared against.
 
 `coincidence_test` returns both `score`, the mean of −log10(p) across samples, and
-`frac_significant`. Prefer `frac_significant` where coordination is sparse; the wiki's
+`frac_significant`. Prefer `frac_significant` where coordination is sparse. The wiki's
 [design decisions](https://github.com/fourMs/micromotion/wiki/Open-questions) page has the
 measurements behind that advice.
 
@@ -726,8 +717,8 @@ mm.tilt_fraction(acc, gyro, fs)
 A body-worn accelerometer cannot by itself separate translation from a change of orientation:
 tilting the sensor rotates the gravity vector across its axes and looks exactly like
 acceleration. With a gyroscope on the same unit the two can be separated. Measured on one
-recording, tilt inflated the quantity of motion by a factor of 1.56, so this is not a small
-correction for sensors worn on a body that sways.
+recording, tilt inflated the quantity of motion by a factor of 1.56, a large correction for
+sensors worn on a body that sways.
 
 Optical marker data does not have this problem, which is one reason optical and body-worn
 measures of the same standing are not directly comparable.
@@ -737,8 +728,8 @@ measures of the same standing are not directly comparable.
 ## Choosing parameters
 
 Most of these methods have parameters that change the answer. Where a default is chosen here,
-it is because the alternative was measured and found worse, and the docstring says so. Three
-worth knowing:
+it is because the alternative was measured and found worse, and the docstring says so. Three of
+them:
 
 | Choice | Default here | Why |
 |---|---|---|

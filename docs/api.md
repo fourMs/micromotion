@@ -1,7 +1,7 @@
 # API reference
 
-Every public function, grouped by the question being asked of a signal. The pages below are
-generated from the docstrings in the source, so a signature here is the signature the code has.
+The public functions, grouped by the question asked of a signal. The entries are generated
+from the docstrings in the source, so a signature here is the signature in the code.
 
 ## Quantity of motion
 
