@@ -10,7 +10,7 @@ Python 3.10 or newer, with numpy, scipy and pandas. There is no computer-vision 
 to install. One function, `intraclass_correlation`, needs statsmodels; install it with
 `pip install "micromotion[mixed]"`.
 
-## Run something now, with no data of your own
+## A first run with the bundled examples
 
 This example needs no data file. The examples further down open recordings that are not shipped
 with the package.
@@ -18,14 +18,14 @@ with the package.
 ```python
 import micromotion as mm
 
-rec = mm.examples.standstill_record()          # a synthetic head marker, six minutes at 100 Hz
+rec = mm.examples.standstill_record()          # a synthetic head marker, 6 minutes at 100 Hz
 result = mm.qom(rec.data, rec.fs, kind=rec.kind, unit=rec.unit)
 print(round(result.median_mm_s, 2))            # 2.29
 ```
 
 `mm.examples` holds synthetic recordings built from components whose frequencies are known:
 postural sway near 0.3 Hz, breathing at 0.25, heartbeat at 1.2, a slow drift below the band and
-one three-second fidget. `worn_acceleration()` returns the acceleration a body-worn sensor
+one 3 s fidget. `worn_acceleration()` returns the acceleration a body-worn sensor
 would report for the same motion, so the accelerometer path below runs without a sensor.
 
 They show what the package does to a signal and are useless as evidence about bodies. Nothing
@@ -57,7 +57,7 @@ transient reaches into.
 this corpus the extension lies: the balance-board files are named `.tsv` and are in fact
 space-delimited and headerless.
 
-Always select a marker by name. Six files in one collection break the documented marker order,
+Always select a marker by name. In one collection, 6 files break the documented marker order,
 and reading positionally mis-assigns all six.
 
 ## From an accelerometer
@@ -67,8 +67,8 @@ rec = mm.read("accelerometer_data/subject_01.tsv")
 mm.qom(rec.data, rec.fs, kind="acceleration", unit=rec.unit).median_mm_s
 ```
 
-The reader records the unit, so passing `rec.unit` is safer than typing it. In the source
-project, a wrong unit made all phone quantities of motion 9.80665 times too large.
+The reader records the unit, so passing `rec.unit` is safer than typing it. A wrong unit scales
+a phone quantity of motion by 9.80665, the factor between g and m/s².
 
 ## Comparing across datasets
 
@@ -107,6 +107,5 @@ rhythm. Always check `confident`. See the `xcorr_lag` entry in the [API referenc
 why a sharp-looking correlation peak is not evidence.
 
 A POSITIVE lag means the second series starts later than the first, so here the chest
-accelerometer runs 126 s behind the haemoglobin trace. Both alignment functions returned the
-negative of that until 1.13.0, against what their own documentation said, so check the sign of
-any offset stored by an earlier version before reusing it.
+accelerometer runs 126 s behind the haemoglobin trace. Offsets that either alignment function
+stored in a release before 1.13.0 have the opposite sign, so negate them before reuse.

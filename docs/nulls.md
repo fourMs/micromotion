@@ -72,7 +72,7 @@ Five nulls from one standstill corpus, at a bound of `r = 0.20`:
 | coupling between three performers | +0.015 | 69 | [−0.185, +0.214] | inconclusive |
 | coupling between sixteen performers | +0.070 | 16 | [−0.368, +0.483] | inconclusive |
 
-The first three can be stated as findings. The last two cannot. With sixteen people the interval runs from −0.37 to +0.48, so the same data are compatible with
+The first three can be stated as findings. The last two cannot. With 16 people the interval runs from −0.37 to +0.48, so the same data are compatible with
 nothing and with a substantial coupling, and no further analysis will separate them. Here the
 sample size is the binding constraint, not the choice of measure, and that is the thing to
 report in place of a p-value of 0.8.

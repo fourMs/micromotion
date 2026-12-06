@@ -167,7 +167,7 @@ an awkward rate ratio can reach the other estimators too.
 **Band-limiting first prevents aliasing**, and that is usually the cheapest fix. The fault needs
 broadband content near Nyquist to fold down; filtering to the analysis band removes it before the
 resampler can. Measured on one corpus analysis that band-limits to 0.2--5 Hz and then decimates to
-5 Hz, a bare `resample_poly` and `to_rate` agree to 0.03 per cent and give identical lag-one
+5 Hz, a bare `resample_poly` and `to_rate` agree to 0.03% and give identical lag-one
 autocorrelations. The analysis that lost a conclusion resampled raw position with the full tracking
 noise floor still in it. The question to ask of any pipeline is whether it resamples something
 unfiltered, and whether anything downstream reads the shortest lags.
@@ -213,7 +213,7 @@ Nothing raises an error, so the loss goes unnoticed. A caller takes the median o
 drops the recording as unusable, and never learns that one absent sample out of thousands is what
 made it unusable. Measured on StillStanding365: 108 of its 365 days carry at least one missing
 accelerometer sample, and 242 missing samples across the year account for all of them. The obvious
-analysis path discards 30 per cent of the record and says nothing.
+analysis path discards 30% of the record and says nothing.
 
 `bandpass`, `lowpass` and `highpass` warn, and the warning reaches anything routed through
 them, `speed_from_acceleration` included. What to do about it depends on the gap:
@@ -278,7 +278,7 @@ the case a check for equality with the edge cannot see.
 
 `band_share` is the fraction of power in one band over another, with both bands mandatory and
 keyword-only. Four hand-rolled versions of that fraction produced four published-looking shares
-(38, 43, 45 and 58 per cent) that were quoted against one another while resting on different,
+(38, 43, 45 and 58%) that were quoted against one another while resting on different,
 sometimes unstated, denominators, and one of the four is untraceable to any measurement. Quote a
 share with its domain, its site and both bands, or not at all, following the rule in
 [the four bands](conventions.md). `band_share_from_spectrum` is the same split as
@@ -385,11 +385,11 @@ which it does while someone is settling.
     This is Finn Upham's method, from the [`respy`](https://pypi.org/project/respy/) package
     (MIT), reimplemented here on numpy with permission. The reimplementation was necessary:
     `respy.Resp_phases` assigns through `df[col].loc[idx]`, which under pandas copy-on-write
-    does not write, so from pandas 2 onward it returns all twelve of its phase columns empty
+    does not write, so from pandas 2 onward it returns all 12 of its phase columns empty
     without raising anything. Measured against `respy` 0.1.1 on pandas 3.0.3, all phase columns
-    came back 0.0 per cent populated. The onset detector, which still works there, was used as
-    the oracle: across six recordings and 2331 breaths the two agree on inspiration onset to a
-    median of 0.000 s, with this port finding 1.4 per cent more breaths at the recording
+    came back 0.0% populated. The onset detector, which still works there, was used as
+    the oracle: across 6 recordings and 2331 breaths the two agree on inspiration onset to a
+    median of 0.000 s, with this port finding 1.4% more breaths at the recording
     boundaries.
 
 ---
@@ -551,7 +551,7 @@ conservative direction, and a table reporting all eleven is showing a reader one
 times.
 
 The answer is the eigenvalue spectrum of the descriptor correlation matrix, summarised three
-ways: components needed for 80 and 90 per cent of variance, and the participation ratio
+ways: components needed for 80 and 90% of variance, and the participation ratio
 $(\sum\lambda)^2 / \sum\lambda^2$, which needs no cutoff and is not an integer.
 
 Three choices matter more than the method:
@@ -566,7 +566,7 @@ Three choices matter more than the method:
   zero and silently deflates the participation ratio.
 
 On 732 championship recordings and eleven descriptors the answer is a participation ratio of
-about 3.6: four components for 80 per cent, five for 90.
+about 3.6: four components for 80%, five for 90.
 
 `group.participation_ratio` is a different quantity with a similar name: the fraction of a group
 whose motion decreased after an event.
@@ -597,7 +597,7 @@ Two cautions the function makes explicit:
 - **The log transform is on by default** for strictly positive input, because these are scale
   quantities whose residuals are otherwise skewed. The result reports whether it was applied.
 
-An ICC needs several observations per group and several groups. Three people across sixty-nine
+An ICC needs several observations per group and several groups. Three people across 69
 sessions is enough to show that 0.7 and 0.0 differ, but not enough to put a confidence
 interval on either.
 
@@ -658,7 +658,7 @@ well-defined within a band.
 !!! warning "Never cross-correlate two drifting signals directly"
 
     Over 200 pairs of *independent* random walks, the best-lag correlation had a median of 0.47,
-    exceeded 0.5 forty per cent of the time, and reached 0.98. `xcorr_lag` differences its
+    exceeded 0.5 40% of the time, and reached 0.98. `xcorr_lag` differences its
     inputs by default, and the same pairs then never exceed 0.16. This is the spurious-regression
     problem, which produces an alignment between unrelated signals.
 
@@ -733,10 +733,10 @@ them:
 
 | Choice | Default here | Why |
 |---|---|---|
-| Filter band | 0.2–5 Hz | Lower edge swept across seven datasets, spread smallest at 0.2 Hz; upper edge set by the slowest device's Nyquist. `WIDEBAND` (0.2–10 Hz) for jerk where the rate allows. See [the four bands](conventions.md) |
+| Filter band | 0.2–5 Hz | Lower edge swept across 7 datasets, spread smallest at 0.2 Hz; upper edge set by the slowest device's Nyquist. `WIDEBAND` (0.2–10 Hz) for jerk where the rate allows. See [the four bands](conventions.md) |
 | Embedding delay | first AMI minimum | The autocorrelation-zero rule assumes linearity |
 | RQA threshold | fixed recurrence rate | A fixed absolute threshold confounds determinism with amplitude |
 
 One choice is deliberately left to the caller: the integration rule for turning acceleration
-into speed. Rectangle and trapezoid differ by about 0.26 per cent systematically, the rectangle
+into speed. Rectangle and trapezoid differ by about 0.26% systematically, the rectangle
 sum lagging by half a sample. Neither is universally right, so pick one and record it.

@@ -11,11 +11,11 @@ those sensor families, because the shared abstraction is the frequency band, not
 pip install micromotion
 ```
 
-![Band-limited speed of a synthetic head marker, with the median, the mean, and the same series in five-second bins](img/qom-standstill.png)
+![Band-limited speed of a synthetic head marker, with the median, the mean, and the same series in 5 s bins](img/qom-standstill.png)
 
 The figure shows the output of `mm.qom` on a synthetic recording of a standing body, drawn
 by `docs/img/make_figures.py`. The dashed line is the median, the dotted line the mean, and the
-lower panel shows the same series in five-second bins, with the filter-contaminated ends
+lower panel shows the same series in 5 s bins, with the filter-contaminated ends
 flagged and kept.
 
 The next figure shows one synthetic body motion read three ways: as optical position at
@@ -23,7 +23,7 @@ The next figure shows one synthetic body motion read three ways: as optical posi
 
 ![The same body motion read as optical position at 100 Hz, as worn acceleration, and as position at 50 Hz: three bars at 2.29, 2.35 and 2.29 mm/s](img/one-measure.png)
 
-The medians are 2.29, 2.35 and 2.29 mm/s, a spread of 2.6 per cent across a change of sensor
+The medians are 2.29, 2.35 and 2.29 mm/s, a spread of 2.6% across a change of sensor
 family and a halving of the sampling rate. That agreement is the reason this is one package and
 not three.
 
@@ -84,18 +84,21 @@ Practical notes, worked recipes and known traps are on the
 
 ## Citing
 
-Cite the package, using `CITATION.cff` in the repository, and cite the underlying
-methods as well, since [Methods](methods.md) gives the reference for each.
+Cite the CONCEPT DOI, which always resolves to the newest version:
+
+> Jensenius, A. R., Upham, F., Zelechowska, A., Gonzalez-Sanchez, V. E., Swarbrick, D., & Riaz, M.
+> (2026). *micromotion: analysis of human micromotion in motion time series* (Version 1.15.0)
+> [Computer software]. Zenodo. <https://doi.org/10.5281/zenodo.21953120>
+
+Where the exact behaviour matters, cite the version that was run. This package has changed
+behaviour at releases (`read_phone` at 0.15.0, `group_qom` at 1.0.0, `to_rate` at 1.2.2), so which
+version produced a number is part of the method. Version 1.15.0 is
+<https://doi.org/10.5281/zenodo.22080495>. Cite the underlying methods as well, since
+[Methods](methods.md) gives the reference for each.
+
+An older concept DOI, <https://doi.org/10.5281/zenodo.21948988>, is frozen at 1.12.1. Zenodo cannot
+merge two concepts, so cite the DOI above. `CITATION.cff` in the repository carries the same
+information in machine-readable form.
 
 Licence: GPL-3.0-or-later. Built at the fourMs lab, RITMO Centre for Interdisciplinary Studies
 in Rhythm, Time and Motion, University of Oslo.
-
-
-## Citing
-
-Jensenius, A. R., Upham, F., Zelechowska, A., Gonzalez-Sanchez, V. E., Swarbrick, D., & Riaz, M. (2026). *micromotion: analysis of human micromotion in motion time series* (Version 1.12.2) [Computer software]. Zenodo.
-<https://doi.org/10.5281/zenodo.21953120>
-
-That is the CONCEPT DOI and it always resolves to the newest version. Where the exact behaviour
-matters, name the version that was run as well: version 1.12.2 is
-<https://doi.org/10.5281/zenodo.21953121>. This package has changed behaviour at releases (`read_phone` at 0.15.0, `group_qom` at 1.0.0, `to_rate` at 1.2.2), so which version produced a number is part of the method.

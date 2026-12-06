@@ -60,7 +60,7 @@ other and the body tracks neither, the null is about the body and not about the 
     | first difference, second band-pass | 2.9743 | −5.50 %, which is the whole of it |
     | central difference, second band-pass | 2.9754 | what `qom` and `speed_from_position` do |
 
-    The gap is therefore 5.5 per cent, and almost all of it comes from the second band-pass, not
+    The gap is therefore 5.5%, and almost all of it comes from the second band-pass, not
     the differentiation rule. `micromotion.qom` is the one that respects its stated band.
     `band_limited_qom` is kept unchanged, in both packages, so that figures already computed
     with it keep reproducing. State which package and which function produced any number

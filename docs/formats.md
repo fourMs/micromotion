@@ -156,11 +156,11 @@ recording the same event will differ. In one three-phone session the measured ra
 
 Logging stops when the app is backgrounded or the screen sleeps, then resumes without any marker.
 A file that looks like one continuous recording can contain a hole of tens of seconds. In the same
-three-phone session all six files had at least one gap, the worst being 108 s inside
+three-phone session all 6 files had at least one gap, the worst being 108 s inside
 a 111 s file, which left 2.6 s of actual data.
 
 **The timestamps are the app's own awake-time, not wall-clock.** When Android suspends the app the
-clock stops with it. A ten-minute recording whose screen slept produced a file spanning 160 s. The
+clock stops with it. A 10-minute recording whose screen slept produced a file spanning 160 s. The
 missing 440 s is absent from the timeline, with no gap to mark it. Two phones dozed at different
 moments therefore have time bases that drift apart non-linearly, so no cross-correlation can
 recover a fixed offset between two such files, since there is no fixed offset to find. Align
@@ -204,7 +204,7 @@ rec.markers                  # names
 rec.marker("HF")             # (n_samples, 3) for one marker
 ```
 
-Read markers by name. Six files in one collection break the documented 22-marker order, and a
+Read markers by name. In one collection, 6 files break the documented 22-marker order, and a
 positional read mis-assigns all markers in all of them.
 
 ## Gaps
@@ -216,5 +216,5 @@ clean = mm.interpolate_gaps(rec.data, max_gap=200)
 
 `interpolate_gaps` bridges short runs and leaves long ones as `NaN`. The line is drawn there
 because bridging a dropped frame is reconstruction, while bridging a 469-second hole is invention.
-A single missing fraction hides this distinction. One per cent scattered evenly is a usable
-recording, and one per cent in a single block is two recordings.
+A single missing fraction hides this distinction. A loss of 1% scattered evenly is a usable
+recording, and 1% in a single block is two recordings.

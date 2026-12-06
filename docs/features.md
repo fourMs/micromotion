@@ -4,7 +4,7 @@ Comparing recordings starts from a fixed set of numbers describing one recording
 identity classification, condition classification and dimensionality reduction all start there,
 and an analysis left to itself invents its own set. Two analyses that reduce a recording
 differently are incomparable for reasons that have nothing to do with the question either one is
-asking. `feature_vector` gives one fixed set.
+asking.
 
 ```python
 import micromotion as mm
@@ -13,7 +13,7 @@ f = mm.feature_vector(xyz, fs, kind="position", unit="mm")
 mm.FEATURE_NAMES        # the column order
 ```
 
-The function returns `None` if the recording is shorter than two minutes, or if it contains any
+The function returns `None` if the recording is shorter than 2 minutes, or if it contains any
 non-finite sample, and does not compute a vector from too little data.
 
 ## The eleven

@@ -14,12 +14,12 @@ accelerometers, respiration belts and force plates, and reduces all of them to o
 That measure is quantity of motion, the average speed of a body part, band-limited to
 0.2–5 Hz, in millimetres per second.
 
-![Band-limited speed of a synthetic head marker, with the median, the mean, and the same series in five-second bins](docs/img/qom-standstill.png)
+![Band-limited speed of a synthetic head marker, with the median, the mean, and the same series in 5 s bins](docs/img/qom-standstill.png)
 
 It can be computed from every sensor family, because the shared abstraction is the frequency
 band, not the device. One synthetic body motion, read three ways (as optical position at
 100 Hz, as the acceleration a worn sensor would report, and as position sampled at 50 Hz),
-gives medians of 2.29, 2.35 and 2.29 mm/s, a spread of 2.6 per cent.
+gives medians of 2.29, 2.35 and 2.29 mm/s, a spread of 2.6%.
 
 ![The same body motion read as optical position at 100 Hz, as worn acceleration, and as position at 50 Hz: three bars at 2.29, 2.35 and 2.29 mm/s](docs/img/one-measure.png)
 
@@ -102,7 +102,7 @@ Issues and pull requests are welcome at
 [fourMs/micromotion](https://github.com/fourMs/micromotion/issues). A case where a default here
 gives a misleading answer is the most useful kind of issue to file.
 
-## What you can reuse
+## Reusable parts
 
 Parts of the package that work on any time series, not only on a standing body:
 
@@ -137,9 +137,10 @@ musiscape both require it. ambiscape does not. It keeps its own copy of six shor
 circular-statistics primitives so that it installs alone, and a test on its side holds them equal
 to this package's.
 
-Ownership is a responsibility, not a rank. `align.xcorr_lag` returned the opposite
-of the sign it documented until 1.13.0, and what caught it was comparing against
-`musicalgestures.xcorr_lag`, which had been right all along.
+Ownership is a responsibility, not a rank. A test holds `align.xcorr_lag` to the sign of
+`musicalgestures.xcorr_lag`, so an owner is checked against its siblings as well. Offsets that
+`align.xcorr_lag` or `align.search_lag` stored in a release before 1.13.0 have the opposite sign,
+so negate them before reuse.
 
 ## Citing
 

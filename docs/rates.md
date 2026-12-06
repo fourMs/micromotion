@@ -43,7 +43,7 @@ quantisation artefact:
 | 256 Hz | 250 Hz |
 | 106 Hz | 636 Hz |
 
-Nominal rates in headers and documentation were wrong by up to 4.4 per cent in one corpus,
+Nominal rates in headers and documentation were wrong by up to 4.4% in one corpus,
 and by a factor of 37 in one record.
 
 A measured rate has one consequence for a closed frequency band. Welch bins sit at multiples of
@@ -64,7 +64,7 @@ rate error.
 
 **The row rate is not the sensor rate.** One phone logger writes a row whenever *any* sensor
 updates and repeats the previous accelerometer value in between: rows arrive at about 170 Hz while
-the accelerometer updates at 50 and the fused channel at 15. About 89 per cent of rows repeat the
+the accelerometer updates at 50 and the fused channel at 15. About 89% of rows repeat the
 previous sample. Reading such a file as though each row were a measurement gives a staircase, and a
 staircase is a sequence of step edges, which is broadband high-frequency energy that
 differentiation amplifies once per derivative.
@@ -167,8 +167,8 @@ mm.channel_resolution(x, need=0.033)   # step, levels, span, and need / step
 whether it resolves finely enough for the amplitude.
 
 Delsys EMG sensors carry a three-axis accelerometer beside the muscle channel. In one 2017
-standstill recording those accelerometers step by 0.0395 m/s², identically on all twelve axes, so
-each axis holds between eight and forty-nine distinct values across 720000 samples where the muscle
+standstill recording those accelerometers step by 0.0395 m/s², identically on all 12 axes, so
+each axis holds between 8 and 49 distinct values across 720000 samples where the muscle
 channel beside it holds about fifty thousand. The head acceleration being measured has a median of
 0.033 m/s². One quantisation step was larger than the entire signal.
 

@@ -40,11 +40,11 @@ is a factor of eleven from 0.08 % of the samples.
 Exact zeros on all axes at once do not occur in real optical data, so the default tolerance is
 zero.
 
-![Path length and median quantity of motion on a synthetic recording, with nine short runs of frames written as zero triplets: the path length rises tenfold while the median rises fourteen per cent](img/zero-triplets.png)
+![Path length and median quantity of motion on a synthetic recording, with nine short runs of frames written as zero triplets: the path length rises tenfold while the median rises 14%](img/zero-triplets.png)
 
 The figure is `mm.path_length` and `mm.qom` on the same synthetic recording twice, once with nine
-short runs of gap frames left as `(0, 0, 0)` and once with them set to `NaN`. One tenth of one per
-cent of the frames multiplies the path length by ten and moves the median by fourteen per cent.
+short runs of gap frames left as `(0, 0, 0)` and once with them set to `NaN`. Gap frames at
+0.1% of the recording multiply the path length by ten and move the median by 14%.
 A robust statistic hides the defect that destroys every summing measure beside it, and this
 asymmetry is the reason for the check.
 
@@ -68,7 +68,7 @@ floor for 63 samples, and the other put one at 491 mm where its median was 1716.
 
 !!! warning "A few samples, a large spatial error"
 
-    Those 63 samples are 0.5 per cent of the recording, and the median quantity of motion barely
+    Those 63 samples are 0.5% of the recording, and the median quantity of motion barely
     registers them. The *spatial* measures do not survive at all: the sway extent of that recording
     reads 977 mm where the true figure is about 48. Robustness is a property of a statistic and
     not of a dataset, so a defect that a median ignores can still be the whole of what a range,
@@ -96,12 +96,12 @@ head, so the measure is *inflated* wherever the gaps are.
 
 In one 86-session collection, 22 files had head-marker gaps and four had a marker that was never
 tracked at all. Correcting the averaging moved 19 of the 86 by more than half a per
-cent, the largest by 79 per cent, and collapsed the tail: the maximum quantity of motion fell from
+cent, the largest by 79%, and collapsed the tail: the maximum quantity of motion fell from
 38.9 to 15.2 mm/s and the 99th percentile from 24.7 to 12.7.
 
 !!! warning "A steady median hides it"
 
-    The median across that collection moved from 5.38 to 5.45 mm/s, which is about one per cent. A robust
+    The median across that collection moved from 5.38 to 5.45 mm/s, which is about 1%. A robust
     statistic is robust to this too, so the headline number looked stable the whole time while
     individual recordings were wrong by a factor of two in both directions. Check averaged markers,
     since a steady median is no evidence that nothing is wrong.
@@ -142,7 +142,7 @@ are a device fault to be recorded, not a sort key.
 ### `rate_agreement`—the documented rate against the measured one
 
 Measure the rate, do not read it. Across one multi-device corpus, documented rates were wrong by
-up to 4.4 per cent, one was out by a factor of 37, and one set of wearable accelerometers ran at
+up to 4.4%, one was out by a factor of 37, and one set of wearable accelerometers ran at
 191.29–207.73 Hz against a nominal 200. The true rate is a property of the *individual unit*, so
 participants sharing a device shared a clock and everyone else did not.
 
@@ -154,7 +154,7 @@ so the check raises an error, not a warning. See [sampling rates](rates.md) for 
 
 C3D stores its frame count in a 16-bit field, so a conversion through C3D stops at 65 535 frames
 and says nothing. At 200 Hz that is 327.7 s of a 360 s recording: complete-looking, with the last
-thirty-two seconds gone. Treat a frame count of exactly 65 535 or 65 536 as a bug, not a
+32 s gone. Treat a frame count of exactly 65 535 or 65 536 as a bug, not a
 coincidence.
 
 ### `held_samples`—a stored rate above the sampled rate
@@ -182,11 +182,11 @@ is a warning.
 **A group mean that counts markers that were not visible.** A group average taken over all
 markers at all frames counts an occluded marker in the divisor, and since `band_limited_qom`
 interpolates gaps, that marker contributes a near-zero speed where it should contribute nothing. The
-number then tracks camera coverage, not motion: 16 to 17 per cent low on a realistic
+number then tracks camera coverage, not motion: 16 to 17% low on a realistic
 dropout pattern, with the speed series correlating up to +0.70 with the per-frame count of
 visible markers. `group_qom` defaults to `normalize="visible"`, which excludes each marker where
-it was absent; `normalize="worn"` performs the older computation, for reproducing a figure that
-used it. Nothing in this module could have seen it, because all individual trajectories were
+it was absent. `normalize="worn"` divides by every worn marker, which reproduces figures computed
+that way. Nothing in this module could have seen it, because all individual trajectories were
 valid. The fault was in how they were combined.
 `validate.marker_average` documents the same bias one level up, for spatial averaging.
 
@@ -249,9 +249,9 @@ corpus, 784 were clean and the rest were not. Two collections accounted for near
 one recording ended at 1608 mm/s against a settled 3.06, which is someone walking away inside a
 dataset described as standstill.
 
-`settling_time` measures how much to trim. One collection trimmed a fixed twelve seconds to
+`settling_time` measures how much to trim. One collection trimmed a fixed 12 s to
 remove a synchronisation clap. Measured, the settling ran to
-twenty-five seconds at the median and thirty-five at the ninetieth percentile, and correcting it
+25 s at the median and 35 s at the ninetieth percentile, and correcting it
 changed a published null result into a significant effect.
 
 !!! warning "A ratio test needs an absolute floor"

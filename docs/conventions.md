@@ -39,7 +39,7 @@ Exported as `mm.NORESP_BAND`: the canonical band with its lower edge raised abov
 On a chest-worn sensor the 0.15–0.45 Hz stretch that `BAND` keeps is dominated by respiratory
 chest tilt. The ribcage turns the sensor as it expands, so what the accelerometer reads there is
 gravity re-projected between axes (a rotation of the sensor, not travel). Measured across the
-year-long chest-phone record, 94 to 99 per cent of the power in that band lies perpendicular to
+year-long chest-phone record, 94 to 99% of the power in that band lies perpendicular to
 that day's gravity vector, implying a tilt of 0.05 to 0.14 degrees. So a `BAND` value from a
 chest sensor carries a respiratory term inside every number, and a `noresp` value does not.
 
@@ -61,11 +61,11 @@ drift. For optical position that drift is real motion, and this is the conventio
 published standstill figures. Every band-limiting entry point accepts `lo=None` for it.
 
 **A value computed here is not comparable with one at `BAND`, and the gap is large.** On one
-corpus, moving the lower edge from 0.3 Hz to 0.2 Hz alone raised per-marker levels about ten per
-cent. Removing the lower edge entirely raises them much further, because on an accelerometer
+corpus, moving the lower edge from 0.3 Hz to 0.2 Hz alone raised per-marker levels about 10%
+. Removing the lower edge entirely raises them much further, because on an accelerometer
 roughly half the velocity power sits below 0.3 Hz. Reporting a legacy-band figure beside a
 canonical-band one without saying which is which is the most common way this corpus has produced
-an apples-to-oranges comparison. One report quoted a three per cent agreement between two
+an apples-to-oranges comparison. One report quoted a 3% agreement between two
 numbers computed at different bands and called it striking.
 
 ## `wideband`—0.2 to 10 Hz
@@ -174,14 +174,14 @@ Two repairs fail when measured. Rejecting the edge bin moves the maximum to the 
 one corpus 662 of 930 values on the edge became 198 of 268 one bin up. Raising a signal-to-noise
 threshold selects the artefact, since the lowest bin of a falling spectrum has the most power and
 the highest power-over-band-median of anything in a band drawn above the knee. Tightening the
-threshold from nothing to 5 took the share of days reading exactly the band floor from 21 per cent
+threshold from nothing to 5 took the share of days reading exactly the band floor from 21%
 to 32.
 
 ## A share of power needs both its bands named
 
 A "fraction of power in band X" is a ratio of two integrals, and it moves when either band
-moves. Four published-looking figures for the share of standstill motion (38, 43, 45 and 58
-per cent) circulated in this corpus and were quoted against one another as though they measured
+moves. Four published-looking figures for the share of standstill motion (38, 43, 45 and 58%
+) circulated in this corpus and were quoted against one another as though they measured
 the same thing. Traced to their origins, each came from a hand-rolled fraction with a different,
 sometimes unstated, denominator. The 58 traces only to its own 0.10–3.0 Hz denominator, where
 those bands read 59 under the arithmetic below, and the 45 is untraceable to any measurement at
@@ -235,16 +235,14 @@ use when extending numbers computed that way. Neither is more correct. What matt
 comparison was computed under.
 
 The label therefore has four parts: the domain, the site, both bands, and the arithmetic. In
-prose that reads "25 per cent of 0.2–5 Hz raw chest-accelerometer acceleration power lies at
+prose that reads "25% of 0.2–5 Hz raw chest-accelerometer acceleration power lies at
 0.8–2.5 Hz, integrated with the trapezoid rule over closed bands", and in a table it is a
 `share_convention` column reading `trapezoid/closed` or `sum/half_open`. A share is comparable
 only with a share computed the same way.
 
-Every share in the corpus is computed as `trapezoid/closed`, the default above. Moving four
-analysis scripts that summed bins over half-open bands onto this convention changed a chest-phone
-cardiac share from 58 to 59 per cent, a vest respiration figure from 16.6 to 15.1, a definitional
-fold from 3.1 to 3.2, and 18 of the 24 numbers in one decomposition table. With one convention,
-every share in the corpus can be quoted against every other.
+Every share in the corpus is computed as `trapezoid/closed`, the default above, including a
+chest-phone cardiac share of 59%, a vest respiration figure of 15.1 and a definitional fold of
+3.2. With one convention, any share in the corpus can be quoted against any other.
 
 ## Where a number should come from
 
@@ -300,15 +298,15 @@ This edge is a clear optimum, and it is also where the 20 Hz origin dataset stop
 in either direction.
 
 The edge interacts with the statistic. At 0.2 Hz the *median* speed
-converges to 2.1 per cent and the mean only to 4.6; at 0.3 Hz it is the other way round. Report
+converges to 2.1% and the mean only to 4.6; at 0.3 Hz it is the other way round. Report
 the median at this band. A mean here would be looser than what it replaced.
 
 An edge this close to DC has to be checked against integration drift, since that is the failure
 it exists to prevent. It survives: on accelerometer data the mean-to-median speed ratio, which
 climbs when drift leaks in, is 2.07 at 0.2 Hz against 2.00 at 0.3, which is flat. The filter
 transient does lengthen, to 40 seconds at each end against 27, so a recording shorter than
-about two minutes has no clean interior at all. That rules the band out for short trials; it does
-not affect standstill protocols, which run six minutes or more.
+about 2 minutes has no clean interior at all. That rules the band out for short trials; it does
+not affect standstill protocols, which run 6 minutes or more.
 
 ## Why 5 Hz at the top
 
@@ -337,7 +335,7 @@ bandwidth.
 
 **What the ceiling costs.** The cost was measured over 466 person-recordings from seven
 collections, computing both bands from the same array so that only the band differs. The typical
-recording barely changes: the median difference is 1.3 per cent, and 95 per cent of quiet-standing
+recording barely changes: the median difference is 1.3%, and 95% of quiet-standing
 sway power lies below 1 Hz anyway. The difference is a distribution, not a bound, and it has a
 tail:
 
@@ -351,9 +349,9 @@ tail:
 | StillStanding365 | 0.61 % | 1.79 % | 2.38 % |
 | all | 1.28 % | 3.24 % | 9.07 % |
 
-Nineteen per cent of recordings exceed 2.3 per cent and the largest exceeds it fourfold, so the
+Of the recordings, 19% exceed 2.3% and the largest exceeds it fourfold, so the
 median is not a bound. The difference is largest exactly where the ceiling matters most: on the
-optical championships the *median* is above 2.3 per cent and 50 of 80 sampled recordings exceed
+optical championships the *median* is above 2.3% and 50 of 80 sampled recordings exceed
 it, because markers sampled at 100 to 200 Hz genuinely resolve the octave between 5 and 10 Hz,
 while a chest accelerometer that never delivered that octave loses nothing by giving it up.
 
@@ -361,10 +359,10 @@ Rankings survive this, since it is a small and fairly uniform shrinkage, not a
 reordering. Quoted absolute levels do not.
 
 **What it costs that matters.** Jerk is two derivatives higher and lives in the octave being
-given up: at 5 Hz it is 37 to 66 per cent of its 10 Hz value, and the ranking shifts as well.
+given up: at 5 Hz it is 37 to 66% of its 10 Hz value, and the ranking shifts as well.
 Jerk is therefore computed at `WIDEBAND`, on collections fast enough to deliver it, and nowhere
 else. On the phone collection the wider jerk was never real, and computing it there inflated the
-figure by 18 to 27 per cent with interpolation.
+figure by 18 to 27% with interpolation.
 
 ## The nominal edge is not where the filter stops
 
@@ -392,9 +390,9 @@ analytic mean speed:
 | 8.00 Hz | 0.000 | 0.758 |
 
 A pure tone exactly at the canonical ceiling (the 5.00 Hz row) survives at a quarter of its true
-amplitude. Full fidelity, better than 99 per cent, extends only to about 2.5 Hz, so the
+amplitude. Full fidelity, better than 99%, extends only to about 2.5 Hz, so the
 usable passband is roughly half the nominal upper edge. The same holds at the bottom: 0.3 Hz
-already reads 5 per cent low, so content near the 0.2 Hz corner is heavily attenuated.
+already reads 5% low, so content near the 0.2 Hz corner is heavily attenuated.
 
 This has three consequences.
 
@@ -441,12 +439,12 @@ Three things follow.
 
 ## What the difference costs
 
-Measured on one championship edition, the band-pass reads 15.5 per cent below the low-pass on
+Measured on one championship edition, the band-pass reads 15.5% below the low-pass on
 identical data.
 
 Matching published figures is one reason for the choice, and convergence is another. Across
 seven independent optical
-datasets, covering two tracking systems, four sampling rates, twelve years and 789 recordings,
+datasets, covering two tracking systems, four sampling rates, 12 years and 789 recordings,
 the convergence is:
 
 | Convention | Spread across datasets |
