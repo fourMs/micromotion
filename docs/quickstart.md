@@ -1,5 +1,9 @@
 # Getting started
 
+This page takes you from installing the package to a first quantity of motion, then through the
+steps most analyses need next: reading a file, an accelerometer, a table across datasets, binning
+and alignment. Start here if you have not used micromotion before.
+
 ## Install
 
 ```bash
@@ -93,6 +97,11 @@ is usually partial, and the first and last carry filter transients. Both are fla
 so that the caller decides. Including the partial bin once inflated a published
 series three- to fourteenfold.
 
+![Band-limited speed of a synthetic head marker, with the median, the mean, and the same series in 5 s bins](img/qom-standstill.png)
+
+The figure is `result.binned(5.0)` on the bundled example from the first run above. The grey bins
+at each end are the ones flagged as filter transients.
+
 ## Putting two recordings on one clock
 
 ```python
@@ -109,3 +118,10 @@ why a sharp-looking correlation peak is not evidence.
 A POSITIVE lag means the second series starts later than the first, so here the chest
 accelerometer runs 126 s behind the haemoglobin trace. Offsets that either alignment function
 stored in a release before 1.13.0 have the opposite sign, so negate them before reuse.
+
+![Heart-rate tracks of two synthetic devices, first each on its own clock and then with the second moved onto the first one's clock by apply_lag, where the two tracks coincide](img/align-heart-rate.png)
+
+The figure is `mm.instantaneous_rate`, `mm.search_lag` and `mm.apply_lag(t2, -r["lag_s"])` on two
+synthetic devices that sample the same wandering pulse, one at 75 Hz and one at 100 Hz with its own
+noise, the second switched on 40 s after the first. The steps in each track are the frequency
+resolution of the sliding Welch estimate.

@@ -1,5 +1,9 @@
 # Reading files
 
+This page explains how to load motion-capture, accelerometer, phone and balance-board files, what
+the readers return, and how to check the axes and gaps before computing anything. Use it whenever
+you open a new kind of file.
+
 ```python
 rec = mm.read(path)          # dispatches on content
 mm.sniff(path)               # -> the layout name, without reading the data

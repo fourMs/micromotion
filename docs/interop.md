@@ -1,5 +1,9 @@
 # Working with other packages
 
+This page says which fourMs package to reach for when your data include video, sound or music as
+well as motion, and how to pass results between them. Use it when an analysis needs more than one
+data type.
+
 ## The intended shape
 
 The fourMs packages divide by signal domain, and the dependency arrow points from the heavy

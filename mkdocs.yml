@@ -26,7 +26,7 @@ theme:
 nav:
   - Home: index.md
   - Getting started: quickstart.md
-  - The three bands: conventions.md
+  - The four bands: conventions.md
   - Working with your data:
       - Reading files: formats.md
       - Sampling rates: rates.md

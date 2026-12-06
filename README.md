@@ -62,7 +62,7 @@ in millimetres, and rebinding it replaces the package for the rest of the file.
 | [Changelog](CHANGELOG.md) | what changed between releases |
 
 Read [Getting started](https://fourms.github.io/micromotion/quickstart/) first, then
-[The three bands](https://fourms.github.io/micromotion/conventions/), which is the one
+[The four bands](https://fourms.github.io/micromotion/conventions/), which is the one
 convention that cannot be skipped. [Reading files](https://fourms.github.io/micromotion/formats/)
 covers what each reader handles, which axis is vertical in which system, and the traps that
 produce plausible numbers and no error.

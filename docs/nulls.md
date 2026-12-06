@@ -35,6 +35,14 @@ mm.equivalence.interpret(r)                        # one sentence a report can q
 `inconclusive` is the most useful of the four, because it covers the case usually reported as
 "no effect". A small study that finds nothing has not shown that nothing is there.
 
+![Four mean differences with their 90% intervals against a shaded equivalence bound of plus and minus 0.5 mm/s, one for each verdict of tost_paired, on seeded synthetic paired samples](img/equivalence-outcomes.png)
+
+The figure is `mm.tost_paired(a, b, bound=0.5)` on four sets of seeded synthetic paired samples,
+chosen so that each lands in a different verdict. The verdict, the interval and the number of
+pairs are what the function returns. An interval that excludes zero is significant; an interval
+wholly inside the shaded bound is equivalent. The bottom interval is neither, which is what a
+small study usually looks like.
+
 ## The functions
 
 ```python

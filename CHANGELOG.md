@@ -12,6 +12,15 @@
 >    0.4.0, whose feature extraction imports the functions that moved.
 
 
+## Unreleased
+
+### Documentation
+
+- Six figures drawn by `docs/img/make_figures.py` from the package's own functions on synthetic
+  data: `mocapgram`, `spectral_peak`, `dynamics.dfa`, `search_lag` with `apply_lag`,
+  `tost_paired` and `settling_time`, placed in the guide and the wiki Recipes; opening sentences
+  on the quickstart, reading-files and interop pages; the nav names "The four bands".
+
 ## 1.16.0 — 2026-12-06
 
 ### Added

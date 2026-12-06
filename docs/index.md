@@ -30,7 +30,7 @@ not three.
 It does NOT mean that any two real recordings are comparable. These three are derived
 from one trajectory, so nothing differs except the pipeline. Real devices also differ in
 where they sit on the body, what they are made of and where their noise floor is, and those
-differences are large: see [The three bands](conventions.md) and
+differences are large: see [The four bands](conventions.md) and
 [Validating data](validation.md).
 
 ## Who this is for

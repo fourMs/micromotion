@@ -254,6 +254,13 @@ remove a synchronisation clap. Measured, the settling ran to
 25 s at the median and 35 s at the ninetieth percentile, and correcting it
 changed a published null result into a significant effect.
 
+![Band-limited speed of a synthetic head on a log scale over six minutes, with a burst of motion at each end and the stretches settling_time says to trim shaded](img/settling-trim.png)
+
+The figure is `mm.speed_from_position` and `validate.settling_time` on the synthetic head of
+`mm.examples.standstill`, with a decaying motion added over the first 15 s and steps added over
+the last 8 s. The shaded stretches are the returned `(head, tail)`, and `edge_motion` flags both
+ends of the same series.
+
 !!! warning "A ratio test needs an absolute floor"
 
     On a near-motionless reference marker a ratio is meaningless, since twice a settled level of

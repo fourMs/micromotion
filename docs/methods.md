@@ -86,6 +86,16 @@ saturates its row. With it, the longest stretch between jumps is kept and the re
 The function does not order the rows, so sort them first, for example by quantity of motion per
 person.
 
+![A mocapgram of eight synthetic standing heads, one row each, sorted from stillest to least still, with a vertical stripe where all eight fidget at the same moment and one row blanked before a marker jump](img/mocapgram.png)
+
+The figure is `mm.mocapgram(rows, fs, jump=80)` drawn with `imshow`, on eight synthetic heads from
+`mm.examples.standstill` with different seeds, sorted by `mm.qom`. The heads share the fidget at
+210 s, which shows as a stripe through every row, and differ in their slow drift, which shows as
+the long bands of colour. The bottom row was given a 500 mm label swap for 30 s; `jump` finds it
+and keeps only the longest stretch, so the start of that row is blank. The positions are
+unfiltered here, and the synthetic drift is equally large in all three axes, so these rows are more
+colourful than a real standing group.
+
 - Jensenius, Skogstad, Nymoen, Tørresen & Høvin (2009). Reduced displays of multidimensional motion
   capture data sets of musical performance. *Proceedings of ESCOM*.
 
@@ -351,6 +361,14 @@ rate stays at 96 a minute from 0.49 to 0.91 Hz.
     of respiration can land near the low end of the cardiac search band. Check that a "cardiac"
     peak is not twice the respiratory one before believing it.
 
+![The power spectrum of the vertical acceleration of a synthetic standing body, on log axes, with a breathing band and a cardiac band shaded and the peak that spectral_peak finds in each marked](img/spectrum-peaks.png)
+
+The figure is the detrended Welch spectrum that `mm.spectral_peak` computes internally, with
+60 s windows, on the vertical axis of `mm.examples.worn_acceleration`. The two dots are what
+`spectral_peak` returns in a breathing band of 0.1–0.5 Hz and a cardiac band of 0.7–2.2 Hz. Both
+rhythms are built into the synthetic signal, so both stand clear of the slope; on a real
+chest-worn sensor the cardiac one often does not, as described above.
+
 ### Where in the breath cycle?
 
 ```python
@@ -425,6 +443,15 @@ non-stationary signals, and postural data is non-stationary by nature.
   phenomena in nonstationary heartbeat time series. *Chaos*.
 - Duarte & Zatsiorsky (2000). On the fractal properties of natural human standing. *Neuroscience
   Letters*.
+
+![Fluctuation against window length on log axes for white noise, pink noise, Brownian motion and the speed of a synthetic head, each with its fitted exponent alpha](img/dfa-scaling.png)
+
+The figure is `mm.dynamics.dfa(x, fs=100, min_scale_s=0.1)` on seeded white noise, pink noise and
+Brownian motion, and on the band-limited speed of `mm.examples.standstill`. Each curve is the
+returned `F` against `scales`, divided by its first value so that the slopes can be compared. The
+three noises are straight lines with the slopes the method predicts. The synthetic speed bends,
+because it is built from a few sine waves, so the single exponent printed for it describes none
+of its scales well. Plotting the curve before quoting the slope catches that.
 
 ### Multifractal DFA
 
