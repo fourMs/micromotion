@@ -14,6 +14,7 @@
 
 ## Unreleased
 
+- Tested on Python 3.14 as well as 3.10 to 3.13; the suite passes on 3.14 (2026-12-06).
 - Documentation: README gains "What you can reuse" and "What it does not do", naming Kinetics Toolkit, PyEyesWeb and librosa as the tools for what this package leaves out (2026-09-18).
 
 ## Unreleased
