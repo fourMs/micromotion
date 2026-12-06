@@ -1,8 +1,7 @@
 # Working with other packages
 
-This page says which fourMs package to reach for when your data include video, sound or music as
-well as motion, and how to pass results between them. Use it when an analysis needs more than one
-data type.
+Video, sound and music each have their own fourMs package, and results pass between them and
+micromotion as arrays on one clock. An analysis of more than one data type starts here.
 
 ## The intended shape
 

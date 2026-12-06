@@ -1,8 +1,7 @@
 # Reading files
 
-This page explains how to load motion-capture, accelerometer, phone and balance-board files, what
-the readers return, and how to check the axes and gaps before computing anything. Use it whenever
-you open a new kind of file.
+The readers load motion-capture, accelerometer, phone and balance-board files into one record
+shape. Check the axes and the gaps of a new kind of file before computing anything from it.
 
 ```python
 rec = mm.read(path)          # dispatches on content

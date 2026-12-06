@@ -1,8 +1,7 @@
 # Getting started
 
-This page takes you from installing the package to a first quantity of motion, then through the
-steps most analyses need next: reading a file, an accelerometer, a table across datasets, binning
-and alignment. Start here if you have not used micromotion before.
+From installing the package to a first quantity of motion, then the steps most analyses need next:
+reading a file, an accelerometer, a table across datasets, binning and alignment.
 
 ## Install
 
