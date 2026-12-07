@@ -316,7 +316,7 @@ fitted power law.
 
 Band-passing first does move the maximum inside the band. A Butterworth is not flat inside its own
 passband: its rising skirt reaches in, and multiplying a falling spectrum by that skirt moves the
-maximum up. Over a 0.12-0.40 Hz band on twenty synthetic 1/f series the
+maximum up. Over a 0.12–0.40 Hz band on twenty synthetic 1/f series the
 unfiltered maximum sits at 1.11 times the lower edge, a fourth-order zero-phase band-pass moves it
 to 1.25 and a second-order one to 1.39, and filtered and unfiltered agree on 6 and 4 of the twenty.
 Band-passing is still not a repair. The answer is the band edge either way, and filtering moves it
@@ -667,6 +667,11 @@ mm.instantaneous_rate(x, fs)                # -> (times, rate), for aligning on 
 mm.find_transient(x, fs)                    # a clap or a tap, for aligning on an event
 mm.apply_lag(t, lag_s)                      # shift a time vector by a measured offset
 ```
+
+The lag from `xcorr_lag` and `search_lag` is positive when a shared event comes later on the
+second series' clock than on the first one's. A device switched on 40 s after another sees each
+shared event 40 s earlier on its own clock, so the lag is -40 s, and `apply_lag(t_b, -lag_s)`
+puts the second series on the first one's clock.
 
 **Detrended cross-correlation** answers the correlation question separately at each timescale.
 Two bodies can be uncorrelated second to second and correlated over a minute, and one number

@@ -99,6 +99,26 @@ def test_search_lag_handles_unequal_lengths_and_offsets():
     assert r["confident"]
 
 
+def test_search_lag_is_negative_when_b_was_switched_on_later():
+    """B switched on 40 s after A: a shared event at t on A's clock is at t - 40 on B's.
+
+    The event comes EARLIER on b's clock, so the lag is -40, and ``apply_lag(t_b, -lag_s)``
+    puts b back on a's clock. This pins the sign the docstrings state, in the case the
+    guide's figure draws.
+    """
+    x = wandering_rate(1600)
+    on_b = 40
+    a, b = x[:1500], x[on_b:on_b + 1500]
+    t_a = np.arange(len(a), dtype=float)       # each device counts from its own switch-on
+    t_b = np.arange(len(b), dtype=float)
+    r = align.search_lag(t_a, a, t_b, b, max_lag_s=100)
+    assert r["lag_s"] == pytest.approx(-on_b, abs=1)
+    assert r["confident"]
+    assert align.xcorr_lag(a, b, fs=1.0, max_lag_s=100)["lag_s"] == pytest.approx(-on_b, abs=1)
+    aligned = align.apply_lag(t_b, -r["lag_s"])
+    assert aligned[0] == pytest.approx(on_b, abs=1)        # b's first sample is A's second 40
+
+
 def test_search_lag_declines_when_the_signals_do_not_match():
     rng = np.random.default_rng(1)
     t = np.arange(900, dtype=float)

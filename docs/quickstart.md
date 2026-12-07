@@ -106,21 +106,22 @@ at each end are the ones flagged as filter transients.
 ```python
 t1, hr1 = mm.instantaneous_rate(haemoglobin, 75.0)          # cardiac band, beats per minute
 t2, hr2 = mm.instantaneous_rate(chest_accel_magnitude, 100.0)
-mm.search_lag(t1, hr1, t2, hr2, max_lag_s=300)
-# {'lag_s': 126.0, 'r': 0.632, 'n_overlap': 174, 'confident': True}
+r = mm.search_lag(t1, hr1, t2, hr2, max_lag_s=300)
+# r == {'lag_s': 126.0, 'r': 0.632, 'n_overlap': 174, 'confident': True}
 ```
 
 Two devices that share no clock can still be aligned if both carry the same physiological
 rhythm. Always check `confident`. See the `xcorr_lag` entry in the [API reference](api.md) for
 why a sharp-looking correlation peak is not evidence.
 
-A POSITIVE lag means the second series starts later than the first, so here the chest
-accelerometer runs 126 s behind the haemoglobin trace. Offsets that either alignment function
-stored in a release before 1.13.0 have the opposite sign, so negate them before reuse.
+The lag is positive when a shared event comes later on the second series' clock than on the
+first one's. Here each feature of the heart rate is 126 s later on the chest accelerometer's
+clock, so the accelerometer was switched on 126 s before the haemoglobin recording.
+`mm.apply_lag(t2, -r["lag_s"])` puts the second series on the first one's clock.
 
 ![Heart-rate tracks of two synthetic devices, first each on its own clock and then with the second moved onto the first one's clock by apply_lag, where the two tracks coincide](img/align-heart-rate.png)
 
 The figure is `mm.instantaneous_rate`, `mm.search_lag` and `mm.apply_lag(t2, -r["lag_s"])` on two
 synthetic devices that sample the same wandering pulse, one at 75 Hz and one at 100 Hz with its own
-noise, the second switched on 40 s after the first. The steps in each track are the frequency
+noise, the second switched on 40 s after the first, so `search_lag` returns -40 s. The steps in each track are the frequency
 resolution of the sliding Welch estimate.

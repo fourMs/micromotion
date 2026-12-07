@@ -138,9 +138,7 @@ circular-statistics primitives so that it installs alone, and a test on its side
 to this package's; its `circ_corr` is a re-export of this package's, through an optional extra.
 
 Ownership is a responsibility, not a rank. A test holds `align.xcorr_lag` to the sign of
-`musicalgestures.xcorr_lag`, so an owner is checked against its siblings as well. Offsets that
-`align.xcorr_lag` or `align.search_lag` stored in a release before 1.13.0 have the opposite sign,
-so negate them before reuse.
+`musicalgestures.xcorr_lag`, so an owner is checked against its siblings as well.
 
 ## Citing
 

@@ -72,15 +72,13 @@ def xcorr_lag(a, b, fs: float = 1.0, max_lag_s: float | None = None,
     """Offset between two equally sampled signals, by cross-correlation.
 
     Returns the lag in seconds and samples, the correlation at that lag, and ``confident``,
-    which is whether that correlation reaches ``min_r``. A positive lag means ``b`` starts
-    later than ``a``.
+    which is whether that correlation reaches ``min_r``.
 
-    That sentence was false until 1.13.0. The function returned the negative of what it
-    documented, and the test asserted the value the code produced rather than the value the
-    docstring promised, so the two agreed with each other and neither agreed with the
-    convention. A sign is exactly the kind of error a test written after the fact preserves.
-    ``musicalgestures.xcorr_lag`` documented and returned the opposite -- the correct --
-    sign throughout, which is how this was found.
+    The lag is positive when a shared event comes later on ``b``'s clock than on ``a``'s.
+    Where device B was switched on 40 s after device A, an event at t on A's clock is at
+    t - 40 on B's, so the lag is -40 s, and ``apply_lag(t_b, -lag_s)`` puts ``b`` on
+    ``a``'s clock. ``musicalgestures.xcorr_lag`` uses the same sign, and a test holds the two
+    together.
 
     Both series are differenced first, and that default is load-bearing rather than a
     stylistic choice. Correlating two drifting series and taking the best lag is the classic
@@ -139,10 +137,11 @@ def search_lag(t_a, x_a, t_b, x_b, max_lag_s: float = 300.0, step_s: float = 1.0
     :func:`xcorr_lag` and far more tolerant: the series may differ in length, in sampling,
     and in how much of the session they cover.
 
-    A positive lag means ``x_b`` starts later than ``x_a``, the same convention as
-    :func:`xcorr_lag`. This function stated no convention at all until 1.13.0 and returned
-    the negative of that one; both were corrected together, since two alignment functions in
-    one module disagreeing about a sign is worse than either being wrong alone.
+    The lag is positive when a shared event comes later on ``x_b``'s clock (``t_b``) than on
+    ``x_a``'s (``t_a``), the same sign as :func:`xcorr_lag`. Where device B was switched on
+    40 s after device A and each counts from its own switch-on, an event at t on A's clock is
+    at t - 40 on B's, so the lag is -40 s. ``apply_lag(t_b, -lag_s)`` puts ``x_b`` on
+    ``x_a``'s clock.
 
     ``confident`` is True only when the best correlation reaches ``min_r`` and the overlap
     reaches ``min_overlap_s``. Recordings that fail the test are better left without an offset
@@ -222,5 +221,9 @@ def find_transient(x, fs: float, threshold: float = 8.0, search_s: float | None 
 
 
 def apply_lag(t, lag_s: float):
-    """Shift a timebase onto another recording's origin."""
+    """Add ``lag_s`` to a timebase.
+
+    To put ``b`` on ``a``'s clock after :func:`search_lag` or :func:`xcorr_lag`, pass the
+    negated lag: ``apply_lag(t_b, -lag_s)``.
+    """
     return np.asarray(t, float) + lag_s
