@@ -100,8 +100,15 @@ def _peak(x, fs: float, band: tuple[float, float], window_s: float,
 def cardiac_peak(x, fs: float, window_s: float = 60.0) -> float:
     """Dominant frequency in the cardiac band, in Hz.
 
-    Pass the acceleration magnitude. Multiply by 60 for beats per minute. Returns NaN if
-    the recording is too short for the band to be resolved.
+    Pass the acceleration magnitude with gravity in it, as a worn sensor reports it, or a
+    single axis. Multiply by 60 for beats per minute. Returns NaN if the recording is too
+    short for the band to be resolved.
+
+    Add gravity before taking the norm of an acceleration that has had it removed or never
+    had it, such as :func:`micromotion.examples.worn_acceleration`, or pass one axis. The
+    norm of a zero-mean signal folds each oscillation onto twice its frequency and removes
+    the peak: on that example the bare norm gives 1.917 Hz with a not-a-peak warning, while
+    ``np.linalg.norm(acc + [0, 0, 9.81], axis=1)`` and the vertical axis both give 1.2 Hz.
 
     This is a bare maximum inside the band, unlike :func:`spectral_peak`, and it stays one
     because published beats-per-minute figures in this corpus were computed with it. What it

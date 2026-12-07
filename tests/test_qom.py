@@ -99,6 +99,30 @@ def test_cardiac_peak_finds_a_known_heart_rate():
     assert mm.cardiac_peak(x, fs) == pytest.approx(1.2, abs=0.03)
 
 
+def test_cardiac_peak_on_worn_acceleration_needs_gravity_before_the_norm():
+    """The route the docstring gives recovers the example's 1.2 Hz heartbeat.
+
+    ``examples.worn_acceleration`` leaves gravity out, so each axis has zero mean. The norm of
+    a zero-mean signal folds every oscillation onto twice its frequency and the 1.2 Hz peak
+    is gone: the bare norm gives 1.917 Hz with a not-a-peak warning. Adding gravity before the
+    norm, as a real sensor would report it, or passing the vertical axis alone, gives 1.2 Hz.
+    """
+    import warnings
+
+    fs = 100.0
+    acc = mm.examples.worn_acceleration(fs=fs)
+    with pytest.warns(RuntimeWarning, match="not a peak"):
+        bare = mm.cardiac_peak(np.linalg.norm(acc, axis=1), fs)
+    assert bare == pytest.approx(1.917, abs=0.01)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        with_gravity = mm.cardiac_peak(np.linalg.norm(acc + [0.0, 0.0, 9.81], axis=1), fs)
+        vertical = mm.cardiac_peak(acc[:, 2], fs)
+    assert with_gravity == pytest.approx(1.2, abs=0.03)
+    assert vertical == pytest.approx(1.2, abs=0.03)
+
+
 def test_compensated_variant_removes_respiration():
     """Breathing at 0.4 Hz is inside the raw band and below the compensated one.
 
