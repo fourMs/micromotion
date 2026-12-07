@@ -19,7 +19,7 @@ fields whatever the source:
 | Field | Meaning |
 |---|---|
 | `data` | `(n_samples, n_channels)` float, gaps as `NaN` |
-| `fs` | sampling rate, **measured** where the file has a timebase |
+| `fs` | sampling rate, measured where the file has a timebase |
 | `channels` | column names |
 | `kind` | `"position"` or `"acceleration"`, which decides differentiate or integrate |
 | `unit` | `"mm"`, `"m"`, `"g"`, `"m/s^2"`, `"counts"` |
@@ -53,8 +53,8 @@ magnitudes still look plausible.
 
 | System | Default frame | Units in export |
 |---|---|---|
-| Qualisys (QTM) | **Z-up**, right-handed | millimetres |
-| OptiTrack (Motive) | **Y-up**, right-handed, but configurable and configured differently between sessions | metres |
+| Qualisys (QTM) | Z-up, right-handed | millimetres |
+| OptiTrack (Motive) | Y-up, right-handed, but configurable and configured differently between sessions | metres |
 | C3D generally | whatever the source wrote; read `POINT:UNITS` | declared in the file |
 
 **Do not infer the frame from the system.** The same OptiTrack rig, configured differently at two
@@ -112,7 +112,7 @@ The export is not a plain CSV, and each of these quirks has cost time at least o
 | Blank first line; header on line 2 | header read as data |
 | Semicolon delimiter | one string column per row |
 | Decimal comma (`0,0523`) | every value parses as text |
-| **Unicode minus U+2212 (`−`)** | negatives become NaN, so a tilt one way reads as missing and the other way reads fine |
+| Unicode minus U+2212 (`−`) | negatives become NaN, so a tilt one way reads as missing and the other way reads fine |
 | `∞` in the `Gain` column | column stays text and poisons arithmetic |
 | Trailing `;` on each row | a phantom `Unnamed` column |
 | `Latitude`, `Longitude`, `Speed` present | identifying location data ships with the motion |

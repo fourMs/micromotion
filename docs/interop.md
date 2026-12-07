@@ -10,7 +10,7 @@ packages to the light ones:
 
 | Package | Owns | Weight |
 |---|---|---|
-| `musicalgestures` (MGT) | video in, visual features out | ~282 MB — opencv, librosa, numba, scikit-image; ffmpeg binary |
+| `musicalgestures` (MGT) | video in, visual features out | ~282 MB: opencv, librosa, numba, scikit-image; ffmpeg binary |
 | `ambiscape` | spatial audio in, soundscape features out | numpy, scipy, soundfile, matplotlib |
 | `musiscape` | music corpora, fingerprints, similarity | + librosa, ambiscape |
 | `micromotion` | motion time series: mocap, IMU, force plate | numpy, scipy, pandas |

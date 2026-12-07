@@ -20,6 +20,14 @@
   data: `mocapgram`, `spectral_peak`, `dynamics.dfa`, `search_lag` with `apply_lag`,
   `tost_paired` and `settling_time`, placed in the guide and the wiki Recipes; opening sentences
   on the quickstart, reading-files and interop pages; the nav names "The four bands".
+- The lag sign of `xcorr_lag` and `search_lag` stated as when a shared event comes later on the
+  second series' clock; a device switched on 40 s after another gives -40 s, pinned by a test.
+- `cardiac_peak`: add gravity, or pass one axis, before taking the norm of an acceleration
+  without it; a test recovers 1.2 Hz on `examples.worn_acceleration` by that route.
+- A `docs` extra (matplotlib and the mkdocs plugins) for `docs/img/make_figures.py` and the docs
+  workflow.
+- Release history taken out of the quickstart, the README and the alignment docstrings; an en
+  dash, a colon for a spaced em dash, and no bold in the tables of the reading-files page.
 
 ## 1.16.0 — 2026-12-06
 
