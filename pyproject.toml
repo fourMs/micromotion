@@ -43,6 +43,13 @@ dependencies = ["numpy>=1.24", "scipy>=1.10", "pandas>=2.0"]
 # lower; it is set where it could be checked rather than where it was guessed.
 mixed = ["statsmodels>=0.14.6"]
 test = ["pytest>=7", "statsmodels>=0.14.6"]
+# What docs/img/make_figures.py and `mkdocs build` need, and what the docs workflow installs.
+docs = [
+    "matplotlib>=3.7",
+    "mkdocs-material",
+    "mkdocstrings[python]",
+    "mkdocs-git-revision-date-localized-plugin",
+]
 
 [project.urls]
 Homepage = "https://github.com/fourMs/micromotion"

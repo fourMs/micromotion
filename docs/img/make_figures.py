@@ -1,9 +1,11 @@
 """Generate the figures used in the README and the documentation.
 
 Every figure here is real output of the package, computed on synthetic signals whose
-answer is known, in the same way the test suite builds its inputs. Run this script from
-the repository root after changing anything the figures depend on::
+answer is known, in the same way the test suite builds its inputs. It needs matplotlib,
+which the ``docs`` extra installs. Run it from the repository root after changing anything
+the figures depend on::
 
+    pip install -e ".[docs]"
     python docs/img/make_figures.py
 
 Nothing in the package imports this file, and no figure is checked by a test. The point
