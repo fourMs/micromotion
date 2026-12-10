@@ -7,6 +7,8 @@
 [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21953120.svg)](https://doi.org/10.5281/zenodo.21953120)
 
+![Synthetic examples of micromotion output: a mocapgram of twelve markers, band-limited speed, a sway path with its 95% ellipse, stabilogram diffusion, respiration phases and axial circular statistics of sway axes, with the install command](docs/img/micromotion_readme.png)
+
 A Python package for measuring human micromotion, the small motion of a body that is
 standing, sitting or otherwise trying to stay still. It reads optical marker data, body-worn
 accelerometers, respiration belts and force plates, and reduces all of them to one measure.
